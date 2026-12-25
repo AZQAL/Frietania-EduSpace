@@ -12,9 +12,9 @@ import {
 import { z } from "zod";
 
 type ActionResult = { success: true } | { success: false; error: string };
-const uuid = z.string().uuid();
-const removeQuestionSchema = z.object({ tryout_id: uuid, question_id: uuid });
-const publishSchema = z.object({ id: uuid, is_published: z.boolean() });
+const guid = z.guid();
+const removeQuestionSchema = z.object({ tryout_id: guid, question_id: guid });
+const publishSchema = z.object({ id: guid, is_published: z.boolean() });
 
 async function requireTeacher() {
   const supabase = await createSupabaseServerClient();
@@ -62,7 +62,7 @@ export async function updateTryoutAction(formData: FormData): Promise<ActionResu
 }
 
 export async function deleteTryoutAction(id: string): Promise<ActionResult> {
-  return run(() => deleteTryout(uuid.parse(id)), ["/guru/tryout"]);
+  return run(() => deleteTryout(guid.parse(id)), ["/guru/tryout"]);
 }
 
 export async function togglePublishAction(id: string, is_published: boolean): Promise<ActionResult> {

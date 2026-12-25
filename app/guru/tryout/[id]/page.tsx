@@ -14,7 +14,7 @@ type PageProps = { params: Promise<{ id: string }> };
 async function TryoutDetail({ params }: PageProps) {
   await connection();
   const { id: routeId } = await params;
-  const parsedId = z.string().uuid().safeParse(routeId);
+  const parsedId = z.guid().safeParse(routeId);
   if (!parsedId.success) notFound();
   const id = parsedId.data;
   const tryout = await getTryoutById(id);

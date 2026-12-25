@@ -46,7 +46,7 @@ export async function saveAnswer(input: {
 }
 
 export async function finishAttempt(attemptId: string) {
-  const parsed = z.string().uuid().safeParse(attemptId);
+  const parsed = z.guid().safeParse(attemptId);
   if (!parsed.success) return actionError("INVALID_INPUT", "ID attempt tidak valid");
   return run("finishAttempt", async (studentId) => {
     const result = await finishStudentAttempt(studentId, parsed.data);

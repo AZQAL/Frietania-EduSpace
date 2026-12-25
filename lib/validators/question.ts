@@ -3,7 +3,7 @@ import { z } from "zod";
 const answerOption = z.enum(["A", "B", "C", "D"]);
 const optionRecord = z.record(answerOption, z.string());
 const commonQuestionSchema = z.object({
-  subject_id: z.string().uuid(),
+  subject_id: z.guid(),
   question_text: z.string().trim().min(5),
   explanation: z.string().nullable(),
   difficulty: z.enum(["easy", "medium", "hard"]),
@@ -41,11 +41,11 @@ export const createQuestionSchema = z.discriminatedUnion("question_type", [
   singleChoiceSchema, multipleChoiceSchema, trueFalseSchema, matchingSchema, essaySchema,
 ]);
 export const updateQuestionSchema = z.discriminatedUnion("question_type", [
-  singleChoiceSchema.partial().extend({ id: z.string().uuid(), question_type: z.literal("single_choice") }),
-  multipleChoiceSchema.partial().extend({ id: z.string().uuid(), question_type: z.literal("multiple_choice") }),
-  trueFalseSchema.partial().extend({ id: z.string().uuid(), question_type: z.literal("true_false") }),
-  matchingSchema.partial().extend({ id: z.string().uuid(), question_type: z.literal("matching") }),
-  essaySchema.partial().extend({ id: z.string().uuid(), question_type: z.literal("essay") }),
+  singleChoiceSchema.partial().extend({ id: z.guid(), question_type: z.literal("single_choice") }),
+  multipleChoiceSchema.partial().extend({ id: z.guid(), question_type: z.literal("multiple_choice") }),
+  trueFalseSchema.partial().extend({ id: z.guid(), question_type: z.literal("true_false") }),
+  matchingSchema.partial().extend({ id: z.guid(), question_type: z.literal("matching") }),
+  essaySchema.partial().extend({ id: z.guid(), question_type: z.literal("essay") }),
 ]);
 
 export type CreateQuestionInput = z.infer<typeof createQuestionSchema>;

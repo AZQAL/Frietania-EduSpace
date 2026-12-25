@@ -70,7 +70,7 @@ export async function updateQuestionAction(formData: FormData): Promise<ActionRe
 }
 
 export async function deleteQuestionAction(id: string): Promise<ActionResult> {
-  const parsed = z.string().uuid().safeParse(id);
+  const parsed = z.guid().safeParse(id);
   if (!parsed.success) return { success: false, error: "ID soal tidak valid." };
   return runMutation(() => deleteQuestion(parsed.data));
 }

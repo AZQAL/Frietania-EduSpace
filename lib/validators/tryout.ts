@@ -4,24 +4,24 @@ export const tryoutTypeEnum = z.enum(["latihan", "ulangan", "ujian"]);
 
 export const createTryoutSchema = z.object({
   title: z.string().trim().min(3).max(200),
-  subject_id: z.string().uuid(),
+  subject_id: z.guid(),
   type: tryoutTypeEnum,
   duration_minutes: z.number().int().min(0).max(300),
   is_published: z.boolean().default(false),
 });
 
 export const updateTryoutSchema = createTryoutSchema.partial().extend({
-  id: z.string().uuid(),
+  id: z.guid(),
 });
 
 export const assignQuestionsSchema = z.object({
-  tryout_id: z.string().uuid(),
-  question_ids: z.array(z.string().uuid()).min(1),
+  tryout_id: z.guid(),
+  question_ids: z.array(z.guid()).min(1),
 });
 
 export const reorderSchema = z.object({
-  tryout_id: z.string().uuid(),
-  ordered_question_ids: z.array(z.string().uuid()).min(1),
+  tryout_id: z.guid(),
+  ordered_question_ids: z.array(z.guid()).min(1),
 });
 
 export type TryoutTypeInput = z.infer<typeof tryoutTypeEnum>;

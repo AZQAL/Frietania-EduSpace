@@ -18,7 +18,7 @@ async function TryoutContent({ searchParams }: PageProps) {
     type: typeof params.type === "string" ? params.type : "",
     publish: typeof params.publish === "string" ? params.publish : "all",
   };
-  const subject = z.string().uuid().safeParse(values.subject_id);
+  const subject = z.guid().safeParse(values.subject_id);
   const type = tryoutTypeEnum.safeParse(values.type);
   const filters: TryoutFilters = {};
   if (subject.success) filters.subject_id = subject.data;

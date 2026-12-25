@@ -22,7 +22,7 @@ async function BankSoalContent({ searchParams }: PageProps) {
   const requestedPage = Number(firstValue(params.page));
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const filters: QuestionFilters = {};
-  const subject = z.string().uuid().safeParse(subject_id);
+  const subject = z.guid().safeParse(subject_id);
   const level = z.enum(["easy", "medium", "hard"]).safeParse(difficulty);
   const type = z.enum(["single_choice", "multiple_choice", "true_false", "matching", "essay"]).safeParse(question_type);
   if (subject.success) filters.subject_id = subject.data;

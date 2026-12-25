@@ -1,63 +1,10 @@
-import { normalizeDifficultyLabel, parsePassageHeader, parseQuestionBlock, splitBlocks } from "./utils";
-import type { KeyEntry, ParseResult, ParsedQuestion, PassageBlock } from "./types";
-import type { QuestionType } from "@/lib/types";
-
-const marker = /^[ \t]*(?:Nomor[ \t]+\d+\b|\d+[.)])[ \t]*/im;
-const cells = (line: string) => line.split(/\s*\|\s*|\t+/).map((cell) => cell.trim());
-
-function parseKeys(text: string): KeyEntry[] {
-  const entries: KeyEntry[] = [];
-  let headers: string[] = [], current: KeyEntry | undefined;
-  for (const line of text.split(/\r?\n/)) {
-    const row = cells(line);
-    if (row.some((cell) => /^(?:no\.?|nomor)$/i.test(cell)) && row.some((cell) => /kunci/i.test(cell))) {
-      headers = row; current = undefined; continue;
-    }
-    const noIndex = headers.findIndex((cell) => /^(?:no\.?|nomor)$/i.test(cell));
-    if (headers.length && /^\d+$/.test(row[noIndex] ?? "")) {
-      const value = (pattern: RegExp) => row[headers.findIndex((cell) => pattern.test(cell))] || undefined;
-      entries.push({ no: Number(row[noIndex]), kunci: value(/kunci/i), difficulty_label: value(/tingkat|difficulty/i), pembahasan: value(/pembahasan/i) });
-      current = undefined; continue;
-    }
-    const keyRow = /^Nomor\s+(\d+)\s*\|\s*Kunci\s*:\s*([^|]*)(.*)$/i.exec(line);
-    if (keyRow) {
-      const parts = [keyRow[2], ...keyRow[3].split("|")].map((part) => part.trim());
-      current = { no: Number(keyRow[1]), kunci: parts[0] || undefined };
-      for (const part of parts.slice(1)) {
-        if (/^tingkat\s*:/i.test(part)) current.difficulty_label = part.replace(/^tingkat\s*:/i, "").trim();
-        if (/^pembahasan\s*:/i.test(part)) current.pembahasan = part.replace(/^pembahasan\s*:/i, "").trim();
-      }
-      entries.push(current); continue;
-    }
-    if (current && line.trim()) {
-      const label = /^tingkat\s*:\s*(.+)$/i.exec(line.trim());
-      if (label) current.difficulty_label = label[1].trim();
-      else current.pembahasan = [current.pembahasan, line.replace(/^Pembahasan\s*:\s*/i, "").trim()].filter(Boolean).join("\n");
-    }
-  }
-  return entries;
-}
-function parseAnswer(type: QuestionType, key: string): string[] | Record<string, string> {
-  if (type === "true_false" || type === "matching") {
-    const result: Record<string, string> = {};
-    for (const match of key.matchAll(/([A-Z])\s*[:=.)-]?\s*(Tidak\s+Sesuai|Tidak\s+Setuju|Benar|Salah|Sesuai|Setuju)\b/gi))
-      result[match[1].toUpperCase()] = match[2].replace(/\s+/g, " ");
-    return result;
-  }
-  const letters = [...key.matchAll(/\b([A-D])\b/gi)].map((match) => match[1].toUpperCase());
-  return type === "single_choice" ? letters.slice(0, 1) : [...new Set(letters)];
-}
-function parsePassage(text: string): PassageBlock | undefined {
-  const header = parsePassageHeader(text), start = /Kutipan\s+teks\s+berikut|Bacalah/i.exec(text)?.index;
-  if (!header || start === undefined) return undefined;
-  const end = text.indexOf("\n", start);
-  if (end < 0) return { ...header, text: "" };
-  const body = text.slice(end + 1), next = marker.exec(body);
-  return { ...header, text: body.slice(0, next?.index ?? body.length).trim() };
-}
+import { extractPassage, normalizeDifficultyLabel, splitBlocks } from "./utils";
+import { parseAnswer, parseKeyEntries } from "./parser-keys";
+import { parseQuestionBlock } from "./parser-question";
+import type { ParseResult, ParsedQuestion, PassageBlock } from "./types";
 export function parseMode2(rawSoal: string, rawKunci: string): ParseResult {
-  const blocks = splitBlocks(rawSoal), keys = new Map(parseKeys(rawKunci).map((entry) => [entry.no, entry]));
-  const passages = blocks.map((block) => parsePassage(block.text)).filter((item): item is PassageBlock => Boolean(item));
+  const blocks = splitBlocks(rawSoal), keys = new Map(parseKeyEntries(rawKunci).map((entry) => [entry.no, entry]));
+  const passages = blocks.map((block) => extractPassage(block.text)).filter((item): item is PassageBlock => Boolean(item));
   const questions: ParsedQuestion[] = blocks.map((block) => {
     const parsed = parseQuestionBlock(block), entry = keys.get(block.no), errors: string[] = [];
     if (!parsed.question_text) errors.push("Teks soal tidak ditemukan.");

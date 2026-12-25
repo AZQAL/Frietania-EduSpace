@@ -13,8 +13,8 @@ const docxFileSchema = z.instanceof(File)
 const importSchema = z.object({
   file_soal: docxFileSchema,
   file_kunci: docxFileSchema.optional(),
-  subject_id: z.string().uuid(),
-  tryout_id: z.string().uuid().optional(),
+  subject_id: z.guid(),
+  tryout_id: z.guid().optional(),
 });
 
 export async function POST(request: Request) {
