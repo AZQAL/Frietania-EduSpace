@@ -22,7 +22,7 @@ export function SubjectCardGrid({ cards }: { cards: CardData[] }) {
         toast.error(result.error.message);
         return;
       }
-      router.push(`/siswa/tka/${result.attemptId}`);
+      router.push(`/siswa/${tryoutId}/kerjakan`);
     } catch (error) {
       console.error("Could not start student attempt:", error);
       toast.error("Tryout belum dapat dimulai. Silakan coba lagi.");

@@ -16,8 +16,9 @@ type RunnerProps = {
   questions: QuestionItem[];
   initialAnswers: Pick<AttemptAnswer, "question_id" | "selected_answer">[];
   initialRemainingSeconds: number | null;
+  recapHref?: string;
 };
-export function QuestionRunner({ attemptId, title, questions, initialAnswers, initialRemainingSeconds }: RunnerProps) {
+export function QuestionRunner({ attemptId, title, questions, initialAnswers, initialRemainingSeconds, recapHref }: RunnerProps) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, QuestionAnswerValue>>(() =>
     Object.fromEntries(initialAnswers.map(({ question_id, selected_answer }) => [question_id, selected_answer])),
@@ -25,7 +26,7 @@ export function QuestionRunner({ attemptId, title, questions, initialAnswers, in
   const [saving, setSaving] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const saveInFlight = useRef<Promise<unknown> | null>(null);
-  const { pending, complete } = useAttemptCompletion(attemptId, saveInFlight);
+  const { pending, complete } = useAttemptCompletion(attemptId, saveInFlight, recapHref);
   const current = questions[index];
   const selectedAnswer = answers[current.question.id] ?? null;
   const answeredCount = questions.filter(({ question }) => hasAnswer(answers[question.id])).length;
