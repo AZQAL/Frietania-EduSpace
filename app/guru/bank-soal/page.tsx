@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { z } from "zod";
 import { QuestionTable } from "@/components/guru/question-table";
+import { QuestionFormTrigger } from "@/components/guru/question-form-trigger";
 import type { Subject } from "@/lib/types";
 import { listQuestions, type QuestionFilters } from "@/lib/queries/questions";
 import { listSubjects } from "@/lib/queries/subjects";
@@ -42,7 +43,7 @@ async function BankSoalContent({ searchParams }: PageProps) {
     <header className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-semibold text-primary">Bank Soal</h1>
       <div className="flex gap-2">
-        <button type="button" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white">Tambah Soal</button>
+        <QuestionFormTrigger subjects={subjects} />
         <ImportDocxDialog subjects={subjects} />
       </div>
     </header>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { deleteQuestionAction } from "@/app/guru/bank-soal/actions";
@@ -10,6 +9,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { QuestionFormDialog } from "@/components/guru/question-form-dialog";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -21,6 +21,7 @@ const preview = (text: string) => text.length > 100 ? `${text.slice(0, 97)}...` 
 export function QuestionTable({ questions, subjects }: Props) {
   const subjectNames = new Map(subjects.map(({ id, name }) => [id, name]));
   const [removing, setRemoving] = useState<Question | null>(null);
+  const [editing, setEditing] = useState<Question | null>(null);
   const [pending, setPending] = useState(false);
   async function confirmDelete() {
     if (!removing) return;
@@ -36,7 +37,7 @@ export function QuestionTable({ questions, subjects }: Props) {
   }
   const subjectName = (question: Question) => subjectNames.get(question.subject_id) ?? "Mapel tidak ditemukan";
   const actions = (question: Question) => <div className="flex gap-2">
-    <Button size="sm" variant="outline" render={<Link href={`/guru/bank-soal/${question.id}/edit`} />}>Edit</Button>
+    <Button size="sm" variant="outline" onClick={() => setEditing(question)}>Edit</Button>
     <Button size="sm" variant="destructive" disabled={pending} onClick={() => setRemoving(question)}>Hapus</Button>
   </div>;
   const badges = (question: Question) => <div className="flex flex-wrap gap-1.5">
@@ -69,5 +70,7 @@ export function QuestionTable({ questions, subjects }: Props) {
         <AlertDialogAction disabled={pending} onClick={confirmDelete}>{pending ? "Menghapus..." : "Hapus"}</AlertDialogAction>
       </AlertDialogFooter></AlertDialogContent>
     </AlertDialog>
+    <QuestionFormDialog open={Boolean(editing)} onOpenChange={(open) => { if (!open) setEditing(null); }}
+      subjects={subjects} initial={editing ?? undefined} />
   </>;
 }
