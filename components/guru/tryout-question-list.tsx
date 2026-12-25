@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { removeQuestionAction, reorderQuestionsAction } from "@/app/guru/tryout/actions";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { removeQuestionAction, reorderQuestionsAction } from "@/app/guru/tryout/actions";
 import type { Question } from "@/lib/types";
 
 type Props = { tryoutId: string; questions: Question[] };
+const preview = (text: string) => text.length > 120 ? `${text.slice(0, 117)}...` : text;
 
 export function TryoutQuestionList({ tryoutId, questions }: Props) {
   const [removing, setRemoving] = useState<Question | null>(null);
@@ -28,9 +29,7 @@ export function TryoutQuestionList({ tryoutId, questions }: Props) {
       toast.success("Urutan soal diperbarui");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal mengurutkan soal.");
-    } finally {
-      setPending(false);
-    }
+    } finally { setPending(false); }
   }
   async function confirmRemove() {
     if (!removing) return;
@@ -42,9 +41,7 @@ export function TryoutQuestionList({ tryoutId, questions }: Props) {
       setRemoving(null);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal menghapus soal.");
-    } finally {
-      setPending(false);
-    }
+    } finally { setPending(false); }
   }
   return (
     <>
@@ -53,8 +50,12 @@ export function TryoutQuestionList({ tryoutId, questions }: Props) {
           <li key={question.id} className="flex min-w-0 items-start gap-3 rounded-xl border bg-white p-4">
             <span className="pt-2 text-sm font-semibold text-primary">{index + 1}.</span>
             <div className="min-w-0 flex-1 space-y-2">
-              <p className="line-clamp-3 text-sm">{question.question_text}</p>
-              <Badge variant="secondary">{question.question_type.replace("_", " ")}</Badge>
+              <p className="text-sm">{preview(question.question_text)}</p>
+              <div className="flex flex-wrap gap-1.5">
+                <Badge variant="secondary">{question.question_type.replace("_", " ")}</Badge>
+                {question.difficulty_label && <Badge variant="outline">{question.difficulty_label}</Badge>}
+                {question.passage_group && <Badge variant="outline" className="text-xs">{question.passage_group}</Badge>}
+              </div>
             </div>
             <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
               <Button size="sm" variant="outline" disabled={pending || index === 0}

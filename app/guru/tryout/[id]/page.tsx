@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { AssignQuestionsDialog } from "@/components/guru/AssignQuestionsDialog";
-import { TryoutQuestionList } from "@/components/guru/TryoutQuestionList";
+import { TryoutQuestionList } from "@/components/guru/tryout-question-list";
 import { TryoutFormTrigger } from "@/components/guru/TryoutFormTrigger";
 import { listQuestionsBySubject } from "@/lib/queries/questions";
 import { listSubjects } from "@/lib/queries/subjects";
