@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { createQuestionAction, updateQuestionAction } from "@/app/guru/bank-soal/actions";
@@ -11,7 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { QuestionOptionsEditor } from "@/components/guru/question-options-editor";
 import type { Difficulty, Question, QuestionType, Subject } from "@/lib/types";
 import { createQuestionSchema, updateQuestionSchema } from "@/lib/validators/question";
-
 type Answer = string[] | Record<string, string> | string;
 type Values = { subject_id: string; question_type: QuestionType; question_text: string; passage: string; passage_group: string; explanation: string; difficulty: Difficulty; difficulty_label: string; options: Record<string, string>; correct_answer: Answer };
 type Props = { open: boolean; onOpenChange: (open: boolean) => void; subjects: Subject[]; initial?: Question };
@@ -35,7 +33,6 @@ function fromQuestion(question: Question): Values {
 function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
   return <div className="space-y-1"><Label>{label}</Label>{children}{error && <p className="text-sm text-destructive">{error}</p>}</div>;
 }
-
 export function QuestionFormDialog({ open, onOpenChange, subjects, initial }: Props) {
   const resetKey = JSON.stringify([open, initial?.id, initial?.updated_at]);
   const [previousKey, setPreviousKey] = useState(resetKey);
@@ -76,6 +73,7 @@ export function QuestionFormDialog({ open, onOpenChange, subjects, initial }: Pr
     const difficulty = selected === "MUDAH" ? "easy" : selected === "SEDANG" ? "medium" : selected ? "hard" : values.difficulty;
     setValues({ ...values, difficulty_label: selected, difficulty });
   }
+  const editorAnswer = typeof values.correct_answer === "string" ? [] : values.correct_answer;
   return <Dialog open={open} onOpenChange={(next) => { if (!pending) onOpenChange(next); }}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
     <form onSubmit={submit} noValidate className="space-y-4"><DialogHeader><DialogTitle>{initial ? "Edit Soal" : "Tambah Soal"}</DialogTitle></DialogHeader>
       <Field label="Mapel" error={errors.subject_id}><Select value={values.subject_id || null} onValueChange={(subject_id) => setValues({ ...values, subject_id: subject_id ?? "" })}>
@@ -90,8 +88,10 @@ export function QuestionFormDialog({ open, onOpenChange, subjects, initial }: Pr
         <Field label="Label kesulitan" error={errors.difficulty_label}><Select value={values.difficulty_label || "none"} onValueChange={(value) => changeLabel(value === "none" ? null : value)}>
           <SelectTrigger aria-label="Label kesulitan" className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Tanpa label</SelectItem>{labels.map((label) => <SelectItem key={label} value={label}>{label}</SelectItem>)}</SelectContent></Select></Field></div>
       {values.question_type === "essay" ? <Field label="Rubrik jawaban" error={errors.correct_answer}><textarea aria-label="Rubrik jawaban" className="min-h-20 w-full rounded-lg border p-2 text-sm" value={String(values.correct_answer)} onChange={(event) => setValues({ ...values, correct_answer: event.target.value })} /></Field>
-        : <QuestionOptionsEditor questionType={values.question_type} options={values.options} correctAnswer={values.correct_answer} error={errors.correct_answer ?? errors.options}
-          onOptionsChange={(options) => setValues({ ...values, options })} onCorrectAnswerChange={(correct_answer) => setValues({ ...values, correct_answer })} />}
+        : <div><QuestionOptionsEditor questionType={values.question_type} options={values.options} correctAnswer={editorAnswer}
+          onChange={({ options, correct_answer }) => setValues({ ...values, options, correct_answer })} />
+          {(errors.correct_answer ?? errors.options) && <p className="text-sm text-destructive">{errors.correct_answer ?? errors.options}</p>}
+        </div>}
       <Field label="Pembahasan" error={errors.explanation}><textarea aria-label="Pembahasan" className="min-h-20 w-full rounded-lg border bg-transparent p-2 text-sm" value={values.explanation} onChange={(event) => setValues({ ...values, explanation: event.target.value })} /></Field>
       <DialogFooter><Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>Batal</Button>
         <Button type="submit" disabled={pending}>{pending ? "Menyimpan..." : "Simpan"}</Button></DialogFooter>
