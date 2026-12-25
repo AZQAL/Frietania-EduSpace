@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { AssignQuestionsDialog } from "@/components/guru/AssignQuestionsDialog";
+import { AssignQuestionsTrigger } from "@/components/guru/AssignQuestionsTrigger";
 import { TryoutQuestionList } from "@/components/guru/tryout-question-list";
 import { TryoutFormTrigger } from "@/components/guru/TryoutFormTrigger";
 import { listQuestionsBySubject } from "@/lib/queries/questions";
@@ -22,8 +22,7 @@ async function TryoutDetail({ params }: PageProps) {
   const [questions, bankQuestions, subjects] = await Promise.all([
     getTryoutQuestions(id), listQuestionsBySubject(tryout.subject_id), listSubjects(),
   ]);
-  const assigned = new Set(questions.map(({ id: questionId }) => questionId));
-  const availableQuestions = bankQuestions.filter(({ id: questionId }) => !assigned.has(questionId));
+  const assignedIds = questions.map(({ id: questionId }) => questionId);
   const subjectName = subjects.find(({ id: subjectId }) => subjectId === tryout.subject_id)?.name ?? "Mapel tidak aktif";
 
   return (
@@ -43,7 +42,7 @@ async function TryoutDetail({ params }: PageProps) {
       <div className="space-y-4">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <h2 className="text-lg font-semibold">Daftar Soal ({questions.length})</h2>
-          <AssignQuestionsDialog tryoutId={id} questions={availableQuestions} />
+          <AssignQuestionsTrigger tryoutId={id} bankQuestions={bankQuestions} assignedIds={assignedIds} />
         </div>
         <TryoutQuestionList tryoutId={id} questions={questions} />
       </div>
