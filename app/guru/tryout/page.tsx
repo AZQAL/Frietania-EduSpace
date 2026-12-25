@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { TryoutFormDialog } from "@/components/guru/TryoutFormDialog";
-import { TryoutTable } from "@/components/guru/TryoutTable";
+import { TryoutTable } from "@/components/guru/tryout-table";
 import { listSubjects } from "@/lib/queries/subjects";
 import { listTryouts, type TryoutFilters } from "@/lib/queries/tryouts";
 import { tryoutTypeEnum } from "@/lib/validators/tryout";
@@ -53,7 +53,7 @@ async function TryoutContent({ searchParams }: PageProps) {
         </label>
         <button type="submit" className="self-end rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white">Filter</button>
       </form>
-      <TryoutTable tryouts={tryouts} />
+      <TryoutTable tryouts={tryouts} subjects={subjects} />
     </section>
   );
 }
