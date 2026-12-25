@@ -54,7 +54,7 @@ export function MobileMenuSheet({
                     : "text-white/80 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                <Icon className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
                 <span>{label}</span>
               </Link>
             );

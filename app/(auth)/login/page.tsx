@@ -5,8 +5,8 @@ import { Card } from "@/components/ui/card";
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#F8FAFC] to-white px-4 py-10">
-      <Card className="w-full max-w-[420px] p-6 md:p-8">
+    <main className="flex min-h-screen items-center justify-center bg-linear-to-br from-[#F8FAFC] to-white px-4 py-10">
+      <Card className="w-full max-w-105 p-6 md:p-8">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-[#023E8A]">
             Frietania{" "}

@@ -35,7 +35,7 @@ export function SidebarNav({ items }: SidebarNavProps) {
                 : "text-white/80 hover:bg-white/10 hover:text-white"
             }`}
           >
-            <span className="h-[18px] w-[18px] shrink-0 [&>svg]:h-full [&>svg]:w-full">
+            <span className="h-4.5 w-4.5 shrink-0 [&>svg]:h-full [&>svg]:w-full">
               {icon}
             </span>
             <span>{label}</span>
