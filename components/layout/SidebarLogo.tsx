@@ -10,7 +10,7 @@ export function SidebarLogo({ className }: SidebarLogoProps) {
       className={`flex h-16 items-center gap-2 border-b border-white/10 px-4 ${className ?? ""}`}
     >
       <GraduationCap
-        className="h-[22px] w-[22px] shrink-0 text-[#00B4D8]"
+        className="h-5.5 w-5.5 shrink-0 text-[#00B4D8]"
         aria-hidden="true"
       />
       <span className="whitespace-nowrap font-bold text-white">
