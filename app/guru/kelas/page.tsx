@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { StudentManager } from "@/components/guru/StudentManager";
 import { listClasses, listStudents } from "@/lib/queries/students";
 import {
@@ -12,7 +14,8 @@ type PageProps = {
 
 const PAGE_SIZES = [10, 25, 50] as const;
 
-export default async function StudentClassPage({ searchParams }: PageProps) {
+async function StudentClassContent({ searchParams }: PageProps) {
+  await connection();
   const params = await searchParams;
   const search = typeof params.search === "string" ? params.search : "";
   const classFilter = typeof params.classFilter === "string" ? params.classFilter : "";
@@ -44,5 +47,19 @@ export default async function StudentClassPage({ searchParams }: PageProps) {
         deleteAction={deleteStudentAction}
       />
     </main>
+  );
+}
+
+export default function StudentClassPage(props: PageProps) {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <p className="text-sm text-slate-500">Memuat data siswa...</p>
+        </main>
+      }
+    >
+      <StudentClassContent searchParams={props.searchParams} />
+    </Suspense>
   );
 }

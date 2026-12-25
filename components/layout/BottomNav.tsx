@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { MoreHorizontal } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { TeacherLogoutAction } from "@/components/layout/TeacherLogoutAction";
 import {
   Sheet,
   SheetContent,
@@ -13,14 +14,19 @@ import {
 } from "@/components/ui/sheet";
 
 type NavItem = { href: string; label: string; icon: ReactNode };
-
 type BottomNavProps = {
   items: NavItem[];
   moreItems?: NavItem[];
+  showTeacherLogout?: boolean;
   className?: string;
 };
 
-export function BottomNav({ items, moreItems, className }: BottomNavProps) {
+export function BottomNav({
+  items,
+  moreItems,
+  showTeacherLogout = false,
+  className,
+}: BottomNavProps) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
   const hasMore = Boolean(moreItems?.length);
@@ -84,6 +90,7 @@ export function BottomNav({ items, moreItems, className }: BottomNavProps) {
                   </Link>
                 );
               })}
+              {showTeacherLogout && <TeacherLogoutAction variant="sheet" />}
             </div>
           </SheetContent>
         </Sheet>

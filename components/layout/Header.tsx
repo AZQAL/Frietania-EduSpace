@@ -2,6 +2,7 @@
 
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -22,11 +23,17 @@ export function Header({
 
   const handleLogout = async () => {
     try {
-      await fetch("/api/auth/student/logout", { method: "POST" });
+      const response = await fetch("/api/auth/student/logout", {
+        method: "POST",
+      });
+      if (!response.ok) {
+        throw new Error(`Student logout failed with status ${response.status}`);
+      }
+      router.replace("/login/siswa");
     } catch (error) {
       console.error("Student logout request failed:", error);
+      toast.error("Gagal keluar. Silakan coba lagi.");
     }
-    router.replace("/login/siswa");
   };
 
   return (

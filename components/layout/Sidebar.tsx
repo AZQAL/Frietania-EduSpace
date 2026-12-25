@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { SidebarLogo } from "@/components/layout/SidebarLogo";
 import { SidebarNav } from "@/components/layout/SidebarNav";
+import { TeacherLogoutAction } from "@/components/layout/TeacherLogoutAction";
 
 type SidebarItem = {
   href: string;
@@ -22,9 +23,10 @@ export function Sidebar({ items, moreItems }: SidebarProps) {
         <div className="min-h-0 flex-1 overflow-y-auto">
           <SidebarNav items={items} />
         </div>
+        <TeacherLogoutAction variant="sidebar" />
       </aside>
       <div className="hidden shrink-0 md:block md:pl-64" aria-hidden="true" />
-      <BottomNav items={items} moreItems={moreItems} />
+      <BottomNav items={items} moreItems={moreItems} showTeacherLogout />
     </div>
   );
 }

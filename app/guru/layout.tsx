@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import {
   BookOpen,
   FileText,
@@ -8,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { connection } from "next/server";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { requireTeacherSession } from "@/lib/auth/session";
 
@@ -50,11 +52,12 @@ const riwayat = {
 const primary = [dashboard, kelas, tryout, ranking, bankSoal, pembahasan, riwayat];
 const more = [bankSoal, pembahasan, riwayat];
 
-export default async function GuruLayout({
+async function GuruLayoutContent({
   children,
 }: {
   children: ReactNode;
 }) {
+  await connection();
   await requireTeacherSession();
 
   return (
@@ -64,5 +67,19 @@ export default async function GuruLayout({
         <div className="p-4 md:p-6">{children}</div>
       </main>
     </>
+  );
+}
+
+export default function GuruLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen flex-1 bg-[#F8FAFC] p-4 md:pl-64 md:p-6">
+          <p className="text-sm text-slate-500">Memuat sesi guru...</p>
+        </main>
+      }
+    >
+      <GuruLayoutContent>{children}</GuruLayoutContent>
+    </Suspense>
   );
 }
