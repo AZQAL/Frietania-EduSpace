@@ -73,21 +73,25 @@ export async function listQuestionsBySubject(subject_id: string): Promise<Questi
 
 export async function bulkInsertQuestions(rows: QuestionInsert[]): Promise<{
   inserted: number;
+  insertedIds: string[];
   errors: { index: number; message: string }[];
 }> {
-  if (rows.length === 0) return { inserted: 0, errors: [] };
+  if (rows.length === 0) return { inserted: 0, insertedIds: [], errors: [] };
   const { supabase, teacherId } = await teacherContext();
   const errors: { index: number; message: string }[] = [];
-  let inserted = 0;
+  const insertedIds: string[] = [];
   for (let index = 0; index < rows.length; index += 8) {
     const results = await Promise.all(rows.slice(index, index + 8).map(async (row, offset) => {
-      const { error } = await supabase.from("questions").insert({ ...row, created_by: teacherId });
-      return error ? { index: index + offset, message: error.message } : null;
+      const { data, error } = await supabase.from("questions")
+        .insert({ ...row, created_by: teacherId }).select("id").single();
+      if (error) return { index: index + offset, message: error.message };
+      if (!data) return { index: index + offset, message: "ID soal tidak ditemukan setelah dibuat." };
+      return { id: data.id };
     }));
     for (const result of results) {
-      if (result) errors.push(result);
-      else inserted += 1;
+      if ("id" in result) insertedIds.push(result.id);
+      else errors.push(result);
     }
   }
-  return { inserted, errors };
+  return { inserted: insertedIds.length, insertedIds, errors };
 }
