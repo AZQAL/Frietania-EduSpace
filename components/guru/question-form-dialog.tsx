@@ -8,10 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { QuestionOptionsEditor } from "@/components/guru/question-options-editor";
+import { normalizeDifficultyLabel, normalizeQuestionAnswer } from "@/components/guru/question-form-utils";
 import type { Difficulty, Question, QuestionType, Subject } from "@/lib/types";
 import { createQuestionSchema, updateQuestionSchema } from "@/lib/validators/question";
-type Answer = string[] | Record<string, string> | string;
-type Values = { subject_id: string; question_type: QuestionType; question_text: string; passage: string; passage_group: string; explanation: string; difficulty: Difficulty; difficulty_label: string; options: Record<string, string>; correct_answer: Answer };
+type Answer = string[] | Record<string, string> | string; type Values = { subject_id: string; question_type: QuestionType; question_text: string; passage: string; passage_group: string; explanation: string; difficulty: Difficulty; difficulty_label: string; options: Record<string, string>; correct_answer: Answer };
 type Props = { open: boolean; onOpenChange: (open: boolean) => void; subjects: Subject[]; initial?: Question };
 const labels = ["MUDAH", "SEDANG", "SULIT", "HOTS"] as const;
 const questionTypes: QuestionType[] = ["single_choice", "multiple_choice", "true_false", "matching", "essay"];
@@ -23,12 +23,11 @@ function defaults(type: QuestionType = "single_choice"): Values {
 }
 function fromQuestion(question: Question): Values {
   const options = Array.isArray(question.options) ? Object.fromEntries(question.options.map(({ key, text }) => [key, text])) : question.options;
-  const answer = question.question_type === "essay" && !Array.isArray(question.correct_answer)
-    ? question.correct_answer.rubric ?? "" : question.correct_answer;
-  return { ...defaults(question.question_type), subject_id: question.subject_id, question_text: question.question_text,
+  const answer = normalizeQuestionAnswer(question);
+  return { ...defaults(question.question_type), question_type: question.question_type, subject_id: question.subject_id, question_text: question.question_text,
     passage: question.passage ?? "", passage_group: question.passage_group ?? "", explanation: question.explanation ?? "",
     difficulty: isDifficulty(question.difficulty) ? question.difficulty : "medium",
-    difficulty_label: labels.find((label) => label === question.difficulty_label) ?? "", options, correct_answer: answer };
+    difficulty_label: normalizeDifficultyLabel(question.difficulty_label), options, correct_answer: answer };
 }
 function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
   return <div className="space-y-1"><Label>{label}</Label>{children}{error && <p className="text-sm text-destructive">{error}</p>}</div>;
@@ -49,7 +48,8 @@ export function QuestionFormDialog({ open, onOpenChange, subjects, initial }: Pr
     const parsed = initial ? updateQuestionSchema.safeParse({ ...raw, id: initial.id }) : createQuestionSchema.safeParse(raw);
     if (!parsed.success) {
       const next: Record<string, string> = {};
-      parsed.error.issues.forEach(({ path, message }) => { const key = String(path[0] ?? "form"); if (!next[key]) next[key] = message; });
+      parsed.error.issues.forEach(({ path, message }) => { const key = String(path[0] ?? "form"), detail = `${path.map(String).join(".") || "form"}: ${message}`;
+        next[key] = next[key] ? `${next[key]}; ${detail}` : detail; });
       setErrors(next); return;
     }
     setErrors({}); setPending(true);

@@ -1,13 +1,13 @@
-import type { Difficulty, Question, QuestionType } from "@/lib/types";
+import type { Difficulty, Question, QuestionOption, QuestionType } from "@/lib/types";
 
 export type ParsedQuestion = {
   no: number;
   question_type: QuestionType;
   question_text: string;
-  options?: Question["options"];
-  correct_answer?: Question["correct_answer"];
+  options: QuestionOption[];
+  correct_answer: Question["correct_answer"];
   explanation?: string;
-  difficulty?: Difficulty;
+  difficulty: Difficulty;
   difficulty_label?: string;
   passage?: string;
   passage_group?: string;
@@ -25,6 +25,7 @@ export type KeyEntry = {
   kunci?: string;
   pembahasan?: string;
   difficulty_label?: string;
+  question_type?: QuestionType;
 };
 
 export type PassageBlock = {

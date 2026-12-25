@@ -20,7 +20,7 @@ export function detectQuestionType(text: string) {
   const normalized = text.toLocaleLowerCase("id-ID");
   if (/\bpernyataan\b[\s\S]*\bbenar\b[\s\S]*\bsalah\b/i.test(normalized)) return "true_false" as const;
   if (/\bpernyataan\b[\s\S]*\bsesuai\b[\s\S]*\btidak\s+(?:sesuai|setuju)\b/i.test(normalized)) return "matching" as const;
-  if (/jawaban yang benar lebih dari satu|pilih semua|checkbox|[☐☑□]|\[\s*[x ]?\s*\]/i.test(normalized))
+  if (/jawaban yang benar lebih dari satu|pilih semua|pilih pada setiap pilihan|checkbox|[☐☑□]|\[\s*[x ]?\s*\]/i.test(normalized))
     return "multiple_choice" as const;
   if (/\bbenar\b[\s\S]*\bsalah\b|\bsalah\b[\s\S]*\bbenar\b/i.test(normalized)) return "true_false" as const;
   if (/\b(?:sesuai|setuju)\b[\s\S]*\btidak\s+(?:sesuai|setuju)\b/i.test(normalized)) return "matching" as const;
@@ -40,7 +40,7 @@ export function parsePassageHeader(text: string): { range: [number, number]; gro
 
 export function splitBlocks(rawText: string): { no: number; text: string }[] {
   const text = normalizeDocxText(rawText);
-  const markers = [...text.matchAll(/^[ \t]*(?:[-*•▪◦][ \t]*)?(?:Nomor[ \t]+(\d{1,3})\b|(\d{1,3})[.)])[ \t]*/gim)];
+  const markers = [...text.matchAll(/^[ \t]*(?:[-*•▪◦][ \t]*)?(?:Nomor[ \t]+(\d{1,3})\b|(\d{1,3})(?:[.)][ \t]*|[ \t]*$))/gim)];
   return markers.map((marker, index) => ({
     no: Number(marker[1] ?? marker[2]),
     text: text.slice(index === 0 ? 0 : marker.index ?? 0, markers[index + 1]?.index ?? text.length).trim(),
@@ -54,6 +54,6 @@ export function extractPassage(text: string): PassageBlock | undefined {
   if (!start) return undefined;
   const lineEnd = normalized.indexOf("\n", start.index);
   const body = lineEnd < 0 ? "" : normalized.slice(lineEnd + 1);
-  const next = /^[ \t]*(?:[-*•▪◦][ \t]*)?(?:Nomor[ \t]+\d{1,3}\b|\d{1,3}[.)])[ \t]*/im.exec(body);
+  const next = /^[ \t]*(?:[-*•▪◦][ \t]*)?(?:Nomor[ \t]+\d{1,3}\b|\d{1,3}(?:[.)][ \t]*|[ \t]*$))/im.exec(body);
   return { ...header, text: body.slice(0, next?.index ?? body.length).trim() };
 }
