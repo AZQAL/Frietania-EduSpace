@@ -1,10 +1,15 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import type { Student } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 type StudentRowProps = {
   student: Student;
@@ -13,13 +18,20 @@ type StudentRowProps = {
 };
 
 export function StudentRow({ student, onEdit, onDelete }: StudentRowProps) {
+  const isClient = useSyncExternalStore(
+    subscribe,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
+  const createdAt = isClient
+    ? formatDate(student.created_at, { hour: undefined, minute: undefined })
+    : "-";
+
   return (
     <TableRow>
       <TableCell>{student.name}</TableCell>
       <TableCell>{student.class}</TableCell>
-      <TableCell>
-        {formatDate(student.created_at, { hour: undefined, minute: undefined })}
-      </TableCell>
+      <TableCell>{createdAt}</TableCell>
       <TableCell>
         <div className="flex justify-end gap-2">
           <Button
