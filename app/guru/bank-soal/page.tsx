@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { z } from "zod";
-import type { Question, Subject } from "@/lib/types";
+import { QuestionTable } from "@/components/guru/question-table";
+import type { Subject } from "@/lib/types";
 import { listQuestions, type QuestionFilters } from "@/lib/queries/questions";
 import { listSubjects } from "@/lib/queries/subjects";
 
@@ -65,18 +66,6 @@ async function BankSoalContent({ searchParams }: PageProps) {
       {currentPage < totalPages && <a href={pageLink(currentPage + 1)}>Berikutnya</a>}
     </nav>
   </section>;
-}
-function QuestionTable({ questions, subjects }: { questions: Question[]; subjects: Subject[] }) {
-  const subjectNames = new Map(subjects.map((subject) => [subject.id, subject.name]));
-  return <div className="overflow-x-auto rounded-xl border bg-white"><table className="w-full text-left text-sm">
-    <thead className="bg-slate-50"><tr>{["Soal", "Mapel", "Tipe", "Kesulitan"].map((label) => <th key={label} className="p-3 font-medium">{label}</th>)}</tr></thead>
-    <tbody>{questions.map((question) => <tr key={question.id} className="border-t">
-      <td className="max-w-xl p-3">{question.question_text.slice(0, 120)}</td>
-      <td className="p-3">{subjectNames.get(question.subject_id) ?? "—"}</td>
-      <td className="p-3">{question.question_type}</td>
-      <td className="p-3">{question.difficulty_label ?? question.difficulty ?? "—"}</td>
-    </tr>)}</tbody>
-  </table>{questions.length === 0 && <p className="p-6 text-center text-sm text-slate-500">Belum ada soal.</p>}</div>;
 }
 
 function ImportDocxDialog({ subjects }: { subjects: Subject[] }) {
