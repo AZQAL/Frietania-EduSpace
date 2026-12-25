@@ -8,6 +8,17 @@ import { createQuestionSchema, updateQuestionSchema, type CreateQuestionInput, t
 
 type ActionResult = { success: true } | { success: false; error: string };
 
+function readPayload(formData: FormData): { success: true; value: unknown } | { success: false; error: string } {
+  const payload = formData.get("payload");
+  if (typeof payload !== "string") return { success: false, error: "Data soal tidak ditemukan." };
+  try {
+    const value: unknown = JSON.parse(payload);
+    return { success: true, value };
+  } catch {
+    return { success: false, error: "Data soal tidak valid." };
+  }
+}
+
 async function runMutation(mutation: () => Promise<unknown>): Promise<ActionResult> {
   try {
     const supabase = await createSupabaseServerClient();
@@ -41,14 +52,18 @@ function updateInput(input: UpdateQuestionInput): { id: string; fields: Partial<
   return { id, fields };
 }
 
-export async function createQuestionAction(input: unknown): Promise<ActionResult> {
-  const parsed = createQuestionSchema.safeParse(input);
+export async function createQuestionAction(formData: FormData): Promise<ActionResult> {
+  const payload = readPayload(formData);
+  if (!payload.success) return { success: false, error: payload.error };
+  const parsed = createQuestionSchema.safeParse(payload.value);
   if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "Data soal tidak valid." };
   return runMutation(() => createQuestion(createInput(parsed.data)));
 }
 
-export async function updateQuestionAction(input: unknown): Promise<ActionResult> {
-  const parsed = updateQuestionSchema.safeParse(input);
+export async function updateQuestionAction(formData: FormData): Promise<ActionResult> {
+  const payload = readPayload(formData);
+  if (!payload.success) return { success: false, error: payload.error };
+  const parsed = updateQuestionSchema.safeParse(payload.value);
   if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "Data soal tidak valid." };
   const { id, fields } = updateInput(parsed.data);
   return runMutation(() => updateQuestion(id, fields));

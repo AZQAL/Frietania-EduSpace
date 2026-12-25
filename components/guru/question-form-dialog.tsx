@@ -54,12 +54,12 @@ export function QuestionFormDialog({ open, onOpenChange, subjects, initial }: Pr
     }
     setErrors({}); setPending(true);
     try {
-      const result = initial ? await updateQuestionAction(parsed.data) : await createQuestionAction(parsed.data);
+      const formData = new FormData(); formData.set("payload", JSON.stringify(parsed.data));
+      const result = initial ? await updateQuestionAction(formData) : await createQuestionAction(formData);
       if (!result.success) throw new Error(result.error);
       toast.success(initial ? "Soal berhasil diperbarui" : "Soal berhasil ditambahkan");
       onOpenChange(false);
-    } catch (error) { toast.error(error instanceof Error ? error.message : "Gagal menyimpan soal."); }
-    finally { setPending(false); }
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Gagal menyimpan soal."); } finally { setPending(false); }
   }
   function changeType(type: string | null) {
     const selected = questionTypes.find((item) => item === type);
