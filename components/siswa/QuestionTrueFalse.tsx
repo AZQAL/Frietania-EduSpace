@@ -36,7 +36,7 @@ export function QuestionTrueFalse({
     <Card className="w-full border-0 bg-white shadow-sm ring-1 ring-slate-200">
       <CardContent className="space-y-5 p-4 sm:p-6">
         {showQuestionText && (
-          <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-[#0F172A] sm:text-lg">
+          <p className="whitespace-pre-wrap wrap-break-word text-base leading-relaxed text-[#0F172A] sm:text-lg">
             {question.question_text}
           </p>
         )}
@@ -46,7 +46,7 @@ export function QuestionTrueFalse({
         <div className="space-y-3">
           {options.map(({ key, text }) => (
             <section key={key} className="space-y-3 rounded-lg border border-slate-200 p-3">
-              <p className="whitespace-pre-wrap break-words text-sm text-[#0F172A] sm:text-base">
+              <p className="whitespace-pre-wrap wrap-break-word text-sm text-[#0F172A] sm:text-base">
                 <span className="mr-2 font-semibold text-[#023E8A]">{key}.</span>
                 {text}
               </p>

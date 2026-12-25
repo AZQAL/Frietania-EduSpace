@@ -40,7 +40,7 @@ export function QuestionMultipleChoice({
     <Card className="w-full border-0 bg-white shadow-sm ring-1 ring-slate-200">
       <CardContent className="space-y-5 p-4 sm:p-6">
         {showQuestionText && (
-          <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-[#0F172A] sm:text-lg">
+          <p className="whitespace-pre-wrap wrap-break-word text-base leading-relaxed text-[#0F172A] sm:text-lg">
             {question.question_text}
           </p>
         )}
@@ -64,7 +64,7 @@ export function QuestionMultipleChoice({
                   className="mt-0.5 size-5 shrink-0 accent-[#023E8A]"
                 />
                 <span className="font-semibold">{key}.</span>
-                <span className="whitespace-pre-wrap break-words">{text}</span>
+                <span className="whitespace-pre-wrap wrap-break-word">{text}</span>
               </label>
             );
           })}

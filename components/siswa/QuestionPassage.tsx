@@ -28,7 +28,7 @@ export function QuestionPassage({
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[#0F172A] sm:text-base">
+          <p className="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-[#0F172A] sm:text-base">
             {passage}
           </p>
         </CardContent>

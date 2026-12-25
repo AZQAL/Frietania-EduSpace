@@ -55,7 +55,7 @@ export function QuestionCard({ question, value, onChange, disabled = false }: Qu
   return (
     <QuestionPassage passage={question.passage} passageGroup={question.passage_group}>
       <div className="space-y-4">
-        <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-[#0F172A] sm:text-lg">
+        <p className="whitespace-pre-wrap wrap-break-word text-base leading-relaxed text-[#0F172A] sm:text-lg">
           {question.question_text}
         </p>
         <AnswerInput question={question} value={value} onChange={onChange} disabled={disabled} />
