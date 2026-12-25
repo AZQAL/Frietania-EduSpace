@@ -3,17 +3,32 @@
 import { Check, MinusCircle, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import type { QuestionAnswerValue, QuestionType } from "@/lib/types";
 
 type RecapItem = {
   orderNo: number;
   questionText: string;
-  selectedAnswer: string | null;
-  correctAnswer: string;
+  questionType: QuestionType;
+  selectedAnswer: QuestionAnswerValue;
+  correctAnswer: QuestionAnswerValue;
   isCorrect: boolean;
   answered: boolean;
 };
 
 type RecapListProps = { items: RecapItem[] };
+
+function formatAnswer(type: QuestionType, value: QuestionAnswerValue) {
+  if (value === null) return "Belum Dijawab";
+  if (Array.isArray(value)) {
+    const keys = value.filter((answer) => answer.trim());
+    if (!keys.length) return "Belum Dijawab";
+    return type === "single_choice" ? keys[0] : keys.join(", ");
+  }
+  const answers = Object.entries(value).filter(([, answer]) => answer.trim());
+  return answers.length
+    ? answers.map(([key, answer]) => `${key}: ${answer}`).join(", ")
+    : "Belum Dijawab";
+}
 
 export function RecapList({ items }: RecapListProps) {
   return (
@@ -39,10 +54,10 @@ export function RecapList({ items }: RecapListProps) {
                   {item.questionText}
                 </p>
                 <p className="truncate text-sm text-slate-600">
-                  Jawaban Anda: {item.selectedAnswer ?? "—"}
+                  Jawaban Anda: {formatAnswer(item.questionType, item.selectedAnswer)}
                   {!item.isCorrect && (
                     <span className="ml-2 text-slate-500">
-                      · Kunci: {item.correctAnswer}
+                      · Kunci: {formatAnswer(item.questionType, item.correctAnswer)}
                     </span>
                   )}
                 </p>

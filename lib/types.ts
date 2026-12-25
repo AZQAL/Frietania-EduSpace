@@ -2,24 +2,14 @@
 // Kontrak tipe bersama — Frietania EduSpace (Revisi Fase 3)
 
 export type Difficulty = "easy" | "medium" | "hard";
-
 // Sesuaikan dengan constraint DB: gunakan "latihan" | "ulangan" | "ujian"
 export type TryoutType = "latihan" | "ulangan" | "ujian";
-
 // Sesuaikan dengan constraint DB: "in_progress" | "completed"
 export type AttemptStatus = "in_progress" | "completed";
 
 export type QuestionType =
-  | "single_choice"
-  | "multiple_choice"
-  | "true_false"
-  | "matching"
-  | "essay";
-
-export type QuestionAnswerValue =
-  | string[]                      // single_choice, multiple_choice
-  | Record<string, string>        // true_false, matching
-  | null;
+  | "single_choice" | "multiple_choice" | "true_false" | "matching" | "essay";
+export type QuestionAnswerValue = string[] | Record<string, string> | null;
 
 export interface Teacher {
   id: string;
@@ -44,10 +34,7 @@ export interface Subject {
   created_at: string;
 }
 
-export interface QuestionOption {
-  key: string; // "A", "B", "C", "D", dst.
-  text: string;
-}
+export interface QuestionOption { key: string; text: string; }
 
 export interface Question {
   id: string;
@@ -56,7 +43,7 @@ export interface Question {
   question_text: string;
   passage: string | null;
   passage_group: string | null;
-  options: QuestionOption[];
+  options: QuestionOption[] | Record<string, string>;
   correct_answer: string[] | Record<string, string>;
   explanation: string | null;
   difficulty: Difficulty | string | null;

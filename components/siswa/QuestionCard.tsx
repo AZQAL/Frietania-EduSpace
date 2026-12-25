@@ -2,7 +2,7 @@
 
 import { LoaderCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import type { Question } from "@/lib/types";
+import type { Question, QuestionOption } from "@/lib/types";
 
 type QuestionCardProps = {
   question: Pick<Question, "question_text" | "options">;
@@ -19,7 +19,7 @@ export function QuestionCard({
   disabled = false,
   saving = false,
 }: QuestionCardProps) {
-  const options = Array.isArray(question.options)
+  const options: QuestionOption[] = Array.isArray(question.options)
     ? question.options
     : Object.entries(question.options).map(([key, text]) => ({ key, text }));
 
