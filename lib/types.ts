@@ -1,11 +1,25 @@
 // lib/types.ts
-// Kontrak tipe bersama — Frietania EduSpace
+// Kontrak tipe bersama — Frietania EduSpace (Revisi Fase 3)
 
 export type Difficulty = "easy" | "medium" | "hard";
 
-export type TryoutType = "tryout" | "latihan" | "ujian";
+// Sesuaikan dengan constraint DB: gunakan "latihan" | "ulangan" | "ujian"
+export type TryoutType = "latihan" | "ulangan" | "ujian";
 
-export type AttemptStatus = "in_progress" | "finished";
+// Sesuaikan dengan constraint DB: "in_progress" | "completed"
+export type AttemptStatus = "in_progress" | "completed";
+
+export type QuestionType =
+  | "single_choice"
+  | "multiple_choice"
+  | "true_false"
+  | "matching"
+  | "essay";
+
+export type QuestionAnswerValue =
+  | string[]                      // single_choice, multiple_choice
+  | Record<string, string>        // true_false, matching
+  | null;
 
 export interface Teacher {
   id: string;
@@ -31,18 +45,22 @@ export interface Subject {
 }
 
 export interface QuestionOption {
-  key: string; // mis. "A", "B", "C", "D"
+  key: string; // "A", "B", "C", "D", dst.
   text: string;
 }
 
 export interface Question {
   id: string;
   subject_id: string;
+  question_type: QuestionType;
   question_text: string;
-  options: QuestionOption[] | Record<string, string>;
-  correct_answer: string;
+  passage: string | null;
+  passage_group: string | null;
+  options: QuestionOption[];
+  correct_answer: string[] | Record<string, string>;
   explanation: string | null;
   difficulty: Difficulty | string | null;
+  difficulty_label: string | null; // MUDAH | SEDANG | SULIT | HOTS
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -77,7 +95,19 @@ export interface AttemptAnswer {
   id: string;
   attempt_id: string;
   question_id: string;
-  selected_answer: string | null;
+  selected_answer: QuestionAnswerValue;
   is_correct: boolean | null;
-  answered_at: string;
+  answered_at: string | null;
+}
+
+// (Opsional, untuk Fase 3 impor DOCX)
+export interface DocxImportError {
+  nomor: number;
+  message: string;
+}
+
+export interface DocxImportResult {
+  total_parsed: number;
+  total_inserted: number;
+  errors: DocxImportError[];
 }
