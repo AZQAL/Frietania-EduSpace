@@ -43,8 +43,9 @@ export function TryoutFormDialog({ open, onOpenChange, subjects, initial }: Prop
     setErrors({});
     setIsSubmitting(true);
     try {
-      const result = initial ? await updateTryoutAction(parsed.data) : await createTryoutAction(parsed.data);
-      if (!result.ok) throw new Error(result.message);
+      const formData = new FormData(); Object.entries(parsed.data).forEach(([key, value]) => formData.set(key, String(value)));
+      const result = initial ? await updateTryoutAction(formData) : await createTryoutAction(formData);
+      if (!result.success) throw new Error(result.error);
       toast.success(initial ? "Try Out berhasil diperbarui" : "Try Out berhasil ditambahkan");
       onOpenChange(false);
     } catch (error) {

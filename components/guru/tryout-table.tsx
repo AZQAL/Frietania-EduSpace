@@ -24,7 +24,7 @@ export function TryoutTable({ tryouts, subjects }: Props) {
     setIsDeleting(true);
     try {
       const result = await deleteTryoutAction(deleting.id);
-      if (!result.ok) throw new Error(result.message);
+      if (!result.success) throw new Error(result.error);
       toast.success("Try Out berhasil dihapus");
       setDeleting(null);
     } catch (error) {
