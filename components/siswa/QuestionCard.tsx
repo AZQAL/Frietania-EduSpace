@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import type { Question } from "@/lib/types";
 
 type QuestionCardProps = {
-  question: Question;
+  question: Pick<Question, "question_text" | "options">;
   selectedAnswer: string | null;
   onSelect: (answer: string) => void;
   disabled?: boolean;
