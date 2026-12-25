@@ -30,10 +30,13 @@ async function RecapContent({ params }: PageProps) {
   const items = questions.map(({ order_no, question }) => {
     const answer = answerByQuestion.get(question.id);
     const selectedAnswer = answer?.selected_answer ?? null;
-    const answered = selectedAnswer !== null;
+    const answered = Array.isArray(selectedAnswer)
+      ? selectedAnswer.some((value) => value.trim())
+      : selectedAnswer !== null && Object.values(selectedAnswer).some((value) => value.trim());
     return {
       orderNo: order_no,
       questionText: question.question_text,
+      questionType: question.question_type,
       selectedAnswer,
       correctAnswer: question.correct_answer,
       answered,

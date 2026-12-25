@@ -19,9 +19,10 @@ type RunnerProps = {
 export function QuestionRunner({ attemptId, title, questions, initialAnswers, initialRemainingSeconds }: RunnerProps) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>(() =>
-    Object.fromEntries(initialAnswers.flatMap((answer) =>
-      answer.selected_answer ? [[answer.question_id, answer.selected_answer]] : [],
-    )),
+    Object.fromEntries(initialAnswers.flatMap(({ question_id, selected_answer }) => {
+      const option = Array.isArray(selected_answer) ? selected_answer[0] : null;
+      return option ? [[question_id, option]] : [];
+    })),
   );
   const [saving, setSaving] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
