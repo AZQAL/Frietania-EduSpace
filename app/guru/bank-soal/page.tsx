@@ -3,9 +3,10 @@ import { connection } from "next/server";
 import { z } from "zod";
 import { QuestionTable } from "@/components/guru/question-table";
 import { QuestionFormTrigger } from "@/components/guru/question-form-trigger";
-import type { Subject } from "@/lib/types";
+import { ImportDocxDialogTrigger } from "@/components/guru/import-docx-dialog";
 import { listQuestions, type QuestionFilters } from "@/lib/queries/questions";
 import { listSubjects } from "@/lib/queries/subjects";
+import { listTryouts } from "@/lib/queries/tryouts";
 
 type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 const pageSize = 10;
@@ -28,7 +29,7 @@ async function BankSoalContent({ searchParams }: PageProps) {
   if (level.success) filters.difficulty = level.data;
   if (type.success) filters.question_type = type.data;
   if (search) filters.search = search;
-  const [subjects, questions] = await Promise.all([listSubjects(), listQuestions(filters)]);
+  const [subjects, questions, tryouts] = await Promise.all([listSubjects(), listQuestions(filters), listTryouts()]);
   const totalPages = Math.max(1, Math.ceil(questions.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const rows = questions.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -44,7 +45,7 @@ async function BankSoalContent({ searchParams }: PageProps) {
       <h1 className="text-2xl font-semibold text-primary">Bank Soal</h1>
       <div className="flex gap-2">
         <QuestionFormTrigger subjects={subjects} />
-        <ImportDocxDialog subjects={subjects} />
+        <ImportDocxDialogTrigger subjects={subjects} tryouts={tryouts} />
       </div>
     </header>
     <form method="get" className="grid gap-3 rounded-xl border bg-white p-4 sm:grid-cols-5">
@@ -67,20 +68,6 @@ async function BankSoalContent({ searchParams }: PageProps) {
       {currentPage < totalPages && <a href={pageLink(currentPage + 1)}>Berikutnya</a>}
     </nav>
   </section>;
-}
-
-function ImportDocxDialog({ subjects }: { subjects: Subject[] }) {
-  return <div>
-    <button type="button" popoverTarget="import-docx" className="rounded-lg border px-4 py-2 text-sm font-medium">Impor Soal (.docx)</button>
-    <dialog id="import-docx" popover="auto" className="m-auto w-[min(92vw,32rem)] rounded-xl border p-6 shadow-xl">
-      <h2 className="text-lg font-semibold">Impor Soal (.docx)</h2>
-      <label className="mt-4 block text-sm">Mapel<select className="mt-1 h-10 w-full rounded-lg border px-3">
-        {subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
-      </select></label>
-      <label className="mt-4 block text-sm">File soal<input type="file" accept=".docx" className="mt-1 block w-full" /></label>
-      <button type="button" popoverTarget="import-docx" popoverTargetAction="hide" className="mt-4 rounded-lg border px-4 py-2 text-sm">Tutup</button>
-    </dialog>
-  </div>;
 }
 
 export default function BankSoalPage(props: PageProps) {
