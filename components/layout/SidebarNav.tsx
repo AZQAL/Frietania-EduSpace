@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 type SidebarNavItem = {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: ReactNode;
 };
 
 type SidebarNavProps = {
@@ -19,7 +19,7 @@ export function SidebarNav({ items }: SidebarNavProps) {
 
   return (
     <nav aria-label="Navigasi guru" className="flex flex-col gap-1 p-3">
-      {items.map(({ href, label, icon: Icon }) => {
+      {items.map(({ href, label, icon }) => {
         const active =
           pathname === href ||
           (href !== "/" && pathname.startsWith(`${href}/`));
@@ -35,7 +35,9 @@ export function SidebarNav({ items }: SidebarNavProps) {
                 : "text-white/80 hover:bg-white/10 hover:text-white"
             }`}
           >
-            <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+            <span className="h-[18px] w-[18px] shrink-0 [&>svg]:h-full [&>svg]:w-full">
+              {icon}
+            </span>
             <span>{label}</span>
           </Link>
         );

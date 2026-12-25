@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { SidebarLogo } from "@/components/layout/SidebarLogo";
 import { SidebarNav } from "@/components/layout/SidebarNav";
@@ -6,7 +6,7 @@ import { SidebarNav } from "@/components/layout/SidebarNav";
 type SidebarItem = {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: ReactNode;
 };
 
 type SidebarProps = {
