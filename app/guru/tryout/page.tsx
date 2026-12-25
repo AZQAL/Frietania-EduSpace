@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { TryoutFormDialog } from "@/components/guru/TryoutFormDialog";
+import { TryoutFormTrigger } from "@/components/guru/TryoutFormTrigger";
 import { TryoutTable } from "@/components/guru/tryout-table";
 import { listSubjects } from "@/lib/queries/subjects";
 import { listTryouts, type TryoutFilters } from "@/lib/queries/tryouts";
@@ -31,7 +31,7 @@ async function TryoutContent({ searchParams }: PageProps) {
     <section className="mx-auto w-full max-w-7xl space-y-5">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-semibold text-primary">Try Out</h1>
-        <TryoutFormDialog subjects={subjects} />
+        <TryoutFormTrigger subjects={subjects} />
       </header>
       <form method="get" className="grid gap-3 rounded-xl border bg-white p-4 sm:grid-cols-4">
         <label className="space-y-1 text-sm font-medium">Mapel

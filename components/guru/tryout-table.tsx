@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TryoutFormDialog } from "@/components/guru/tryout-form-dialog";
 import type { Subject, Tryout } from "@/lib/types";
 
 type Props = { tryouts: Tryout[]; subjects: Subject[] };
@@ -16,6 +17,7 @@ type Props = { tryouts: Tryout[]; subjects: Subject[] };
 export function TryoutTable({ tryouts, subjects }: Props) {
   const subjectNames = new Map(subjects.map(({ id, name }) => [id, name]));
   const [deleting, setDeleting] = useState<Tryout | null>(null);
+  const [editing, setEditing] = useState<Tryout | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   async function confirmDelete() {
     if (!deleting) return;
@@ -35,7 +37,7 @@ export function TryoutTable({ tryouts, subjects }: Props) {
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" size="sm">Aksi</Button>} />
       <DropdownMenuContent align="end">
-        <DropdownMenuItem render={<Link href={`/guru/tryout/${tryout.id}?edit=true`} />}>Edit</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setEditing(tryout)}>Edit</DropdownMenuItem>
         <DropdownMenuItem onClick={() => setDeleting(tryout)}>Hapus</DropdownMenuItem>
         <DropdownMenuItem render={<Link href={`/guru/tryout/${tryout.id}`} />}>Lihat Detail</DropdownMenuItem>
       </DropdownMenuContent>
@@ -75,6 +77,8 @@ export function TryoutTable({ tryouts, subjects }: Props) {
           ))}</TableBody></Table>
         </div>
       </>}
+      <TryoutFormDialog open={Boolean(editing)} onOpenChange={(open) => { if (!open) setEditing(null); }}
+        subjects={subjects} initial={editing ?? undefined} />
       <AlertDialog open={Boolean(deleting)} onOpenChange={(open) => { if (!open && !isDeleting) setDeleting(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader><AlertDialogTitle>Hapus Try Out?</AlertDialogTitle>
