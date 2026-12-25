@@ -34,7 +34,14 @@ async function AttemptContent({ params }: PageProps) {
   const remaining = duration > 0 ? getRemainingSeconds(attempt.started_at, duration) : null;
   const safeQuestions = questions.map(({ order_no, question }) => ({
     order_no,
-    question: { id: question.id, question_text: question.question_text, options: question.options },
+    question: {
+      id: question.id,
+      question_type: question.question_type,
+      question_text: question.question_text,
+      passage: question.passage,
+      passage_group: question.passage_group,
+      options: question.options,
+    },
   }));
   const safeAnswers = answers.map(({ question_id, selected_answer }) => ({
     question_id,

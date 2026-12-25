@@ -4,10 +4,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import type { Question, QuestionAnswerValue, QuestionOption } from "@/lib/types";
 
 type QuestionMultipleChoiceProps = {
-  question: Question;
+  question: Pick<Question, "question_text" | "options">;
   value: QuestionAnswerValue;
   onChange: (value: QuestionAnswerValue) => void;
   disabled?: boolean;
+  showQuestionText?: boolean;
 };
 
 export function QuestionMultipleChoice({
@@ -15,6 +16,7 @@ export function QuestionMultipleChoice({
   value,
   onChange,
   disabled = false,
+  showQuestionText = true,
 }: QuestionMultipleChoiceProps) {
   const options: QuestionOption[] = Array.isArray(question.options)
     ? question.options
@@ -37,9 +39,11 @@ export function QuestionMultipleChoice({
   return (
     <Card className="w-full border-0 bg-white shadow-sm ring-1 ring-slate-200">
       <CardContent className="space-y-5 p-4 sm:p-6">
-        <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-[#0F172A] sm:text-lg">
-          {question.question_text}
-        </p>
+        {showQuestionText && (
+          <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-[#0F172A] sm:text-lg">
+            {question.question_text}
+          </p>
+        )}
         <div className="space-y-3" role="group" aria-label="Pilihan jawaban">
           {options.map(({ key, text }) => {
             const checked = selectedKeys.includes(key);
