@@ -20,7 +20,7 @@ async function run<T>(name: string, action: (studentId: string) => Promise<T | A
 }
 
 export async function startAttempt(tryoutId: string) {
-  const parsed = z.string().uuid().safeParse(tryoutId);
+  const parsed = z.string().guid().safeParse(tryoutId);
   if (!parsed.success) return actionError("INVALID_INPUT", "ID tryout tidak valid");
   return run("startAttempt", async (studentId) => {
     const result = await createStudentAttempt(studentId, parsed.data);
@@ -33,7 +33,7 @@ export async function saveAnswer(input: {
   attemptId: string; questionId: string; selectedAnswer: string;
 }) {
   const parsed = z.object({
-    attemptId: z.string().uuid(), questionId: z.string().uuid(),
+    attemptId: z.string().guid(), questionId: z.string().guid(),
     selectedAnswer: z.string().min(1),
   }).safeParse(input);
   if (!parsed.success) return actionError("INVALID_INPUT", "Data jawaban tidak valid");
