@@ -50,3 +50,25 @@ app/guru/**, components/guru/**, lib/queries/{students,subjects,questions,tryout
 
 ## Komponen shadcn yang dipakai
 Button, Card, Input, Label, Select, Table, Dialog, AlertDialog, Badge, Tabs, DropdownMenu, Sonner, Skeleton, Avatar, Progress, Sheet, Separator.
+
+## Tipe Soal (Revisi Fase 3)
+- `single_choice` — PG tunggal (A–D), correct_answer JSON `["A"]`
+- `multiple_choice` — PG kompleks, correct_answer JSON `["A","C"]`
+- `true_false` — Benar/Salah per pernyataan, correct_answer JSON `{"A":"Benar","B":"Salah",...}`
+- `matching` — Sesuai/Tidak Sesuai atau Setuju/Tidak Setuju, format JSON sama dengan true_false
+- `essay` — uraian (belum dipakai di impor DOCX)
+
+Kolom tambahan di questions:
+- question_type text default 'single_choice'
+- passage text nullable (teks bacaan/stimulus bersama)
+- passage_group text nullable (grup soal yang berbagi passage)
+- difficulty_label text nullable (label asli guru: MUDAH/SEDANG/SULIT/HOTS)
+- correct_answer diubah dari text menjadi jsonb (kompatibel backward: single_choice tetap bisa pakai array 1 elemen)
+
+Mapping difficulty: MUDAH->easy, SEDANG->medium, SULIT/HOTS->hard.
+
+Impor DOCX (Fase 3):
+- Mode 1 file: soal + kunci di bagian bawah (seperti file SD).
+- Mode 2 file: file soal terpisah + file kunci & pembahasan (seperti file SMP).
+- Library: mammoth (ekstrak teks).
+- UI: dialog upload "File Soal (.docx)" + "File Kunci & Pembahasan (.docx, opsional)", preview hasil parsing, tombol "Unduh Template DOCX".
