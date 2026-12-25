@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { ImportResultSummary } from "@/components/guru/import-result-summary";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -59,11 +60,7 @@ export function ImportDocxDialog({ open, onOpenChange, subjects, tryouts }: Prop
             <SelectItem key={tryout.id} value={tryout.id}>{tryout.title}</SelectItem>)}</SelectContent>
         </Select>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {result && <section aria-live="polite" className="space-y-2 rounded-lg border p-3 text-sm">
-          <h3 className="font-semibold">Hasil impor</h3>
-          <p>Parsed: {result.summary.total_parsed} · Berhasil: {result.summary.total_inserted} · Error: {result.summary.total_error}</p>
-          {result.errors.map((item, index) => <p key={`${item.no}-${index}`} className="text-destructive">Nomor {item.no}: {item.message}</p>)}
-        </section>}
+        {result && <ImportResultSummary result={result} />}
         <DialogFooter className="flex-wrap sm:justify-between">
           <a className="text-sm text-primary underline" href="/api/guru/questions/template-docx">Unduh Template DOCX</a>
           <div className="flex gap-2"><Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>Tutup</Button>
