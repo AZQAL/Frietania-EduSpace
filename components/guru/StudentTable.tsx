@@ -12,10 +12,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { StudentClassSelect } from "@/components/guru/StudentClassSelect";
 import { StudentPagination } from "@/components/guru/StudentPagination";
 import { StudentRow } from "@/components/guru/StudentRow";
-import { StudentSearchInput } from "@/components/guru/StudentSearchInput";
 import type { Student } from "@/lib/types";
 
 type StudentTableProps = {
@@ -23,12 +21,7 @@ type StudentTableProps = {
   total: number;
   page: number;
   pageSize: number;
-  search: string;
-  classFilter: string;
-  classes: string[];
   isLoading?: boolean;
-  onSearchChange: (value: string) => void;
-  onClassChange: (value: string) => void;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
   onEdit: (student: Student) => void;
@@ -44,15 +37,11 @@ function StudentTableHeaderRow() {
   );
 }
 export function StudentTable({
-  students, total, page, pageSize, search, classFilter, classes, isLoading = false,
-  onSearchChange, onClassChange, onPageChange, onPageSizeChange, onEdit, onDelete,
+  students, total, page, pageSize, isLoading = false,
+  onPageChange, onPageSizeChange, onEdit, onDelete,
 }: StudentTableProps) {
   return (
     <div className="space-y-4">
-      <div className="flex w-full flex-col gap-3 sm:flex-row">
-        <StudentSearchInput value={search} onChange={onSearchChange} />
-        <StudentClassSelect classes={classes} value={classFilter} onChange={onClassChange} />
-      </div>
       {isLoading ? (
         <>
           <div className="hidden overflow-x-auto md:block">
