@@ -54,7 +54,7 @@ export function RecentQuestionsTable({ items }: RecentQuestionsTableProps) {
 
   return (
     <div className="w-full overflow-x-auto rounded-xl border bg-white">
-      <Table className="min-w-[640px]">
+      <Table className="min-w-160">
         <TableHeader className="bg-slate-50">
           <TableRow>
             <TableHead>Mapel</TableHead>
