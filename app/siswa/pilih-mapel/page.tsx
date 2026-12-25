@@ -1,11 +1,10 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SubjectCard } from "@/components/siswa/SubjectCard";
+import { SubjectCardGrid } from "@/components/siswa/SubjectCardGrid";
 import { getStudentAttemptsForTryouts } from "@/lib/queries/attempts";
 import type { Subject, Tryout } from "@/lib/types";
 import { requireStudentSession } from "@/lib/auth/session";
-import { startAttempt } from "../actions";
 import { createStudentAdminClient } from "../supabase-admin";
 
 async function SubjectGrid() {
@@ -26,26 +25,16 @@ async function SubjectGrid() {
   const attempts = await getStudentAttemptsForTryouts(
     client, session.sub, tryouts.map((tryout) => tryout.id),
   );
-  const cards = tryouts.map((tryout) => {
+  const cards = tryouts.flatMap((tryout) => {
     const subject = subjects.find((item) => item.id === tryout.subject_id);
-    return subject ? { subject, tryout, attempt: attempts.get(tryout.id) ?? null } : null;
-  }).filter((card) => card !== null);
+    if (!subject) return [];
+    const attempt = attempts.get(tryout.id) ?? null;
+    const status = !attempt ? "not_started" : attempt.status === "in_progress" ? "in_progress" : "finished";
+    return [{ subject, tryout, attempt, status: status as "not_started" | "in_progress" | "finished" }];
+  });
 
   if (!cards.length) return <p className="text-sm text-slate-600">Belum ada tryout tersedia.</p>;
-  return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {cards.map(({ subject, tryout, attempt }) => (
-        <SubjectCard
-          key={tryout.id}
-          subject={subject}
-          tryout={tryout}
-          attempt={attempt}
-          status={!attempt ? "not_started" : attempt.status === "in_progress" ? "in_progress" : "finished"}
-          onStart={startAttempt}
-        />
-      ))}
-    </div>
-  );
+  return <SubjectCardGrid cards={cards} />;
 }
 
 function SubjectGridFallback() {

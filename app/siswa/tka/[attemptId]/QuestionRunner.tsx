@@ -1,13 +1,13 @@
 "use client";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { QuestionCard } from "@/components/siswa/QuestionCard";
 import { QuestionProgress } from "@/components/siswa/QuestionProgress";
 import type { AttemptAnswer, Question } from "@/lib/types";
 import { ExamTimer } from "./ExamTimer";
 import { QuestionControls } from "./QuestionControls";
-import { finishAttempt } from "./finish-action";
-import { saveAnswer } from "./answer-action";
+import { saveAnswer } from "../../actions";
+import { useAttemptCompletion } from "./use-attempt-completion";
 type QuestionItem = { order_no: number; question: Pick<Question, "id" | "question_text" | "options"> };
 type RunnerProps = {
   attemptId: string;
@@ -24,31 +24,9 @@ export function QuestionRunner({ attemptId, title, questions, initialAnswers, in
     )),
   );
   const [saving, setSaving] = useState(false);
-  const [pending, setPending] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const finishing = useRef(false);
-  const saveInFlight = useRef<Promise<void> | null>(null);
-  const complete = useCallback(async () => {
-    if (finishing.current) return;
-    if (saveInFlight.current) {
-      try {
-        await saveInFlight.current;
-      } catch {
-        // The save handler reports the error; timer expiry must still submit.
-      }
-    }
-    if (finishing.current) return;
-    finishing.current = true;
-    setPending(true);
-    try {
-      await finishAttempt(attemptId);
-    } catch (error) {
-      console.error("Could not finish student attempt:", error);
-      toast.error("TKA belum dapat diselesaikan. Silakan coba lagi.");
-      finishing.current = false;
-      setPending(false);
-    }
-  }, [attemptId]);
+  const saveInFlight = useRef<Promise<unknown> | null>(null);
+  const { pending, complete } = useAttemptCompletion(attemptId, saveInFlight);
   const current = questions[index];
   const selectedAnswer = answers[current.question.id] ?? null;
   const answeredCount = questions.filter(({ question }) => Boolean(answers[question.id])).length;
@@ -57,12 +35,14 @@ export function QuestionRunner({ attemptId, title, questions, initialAnswers, in
     const previousAnswer = answers[questionId];
     setAnswers((previous) => ({ ...previous, [questionId]: answer }));
     setSaving(true);
-    const request = saveAnswer(attemptId, questionId, answer); saveInFlight.current = request;
+    const request = saveAnswer({ attemptId, questionId, selectedAnswer: answer });
+    saveInFlight.current = request;
     try {
-      await request;
+      const result = await request;
+      if ("error" in result) throw new Error(result.error.message);
     } catch (error) {
       console.error("Could not save student answer:", error);
-      toast.error("Jawaban belum tersimpan. Silakan pilih kembali.");
+      toast.error(error instanceof Error ? error.message : "Jawaban belum tersimpan.");
       setAnswers((previous) => {
         const next = { ...previous };
         if (previousAnswer === undefined) delete next[questionId];
