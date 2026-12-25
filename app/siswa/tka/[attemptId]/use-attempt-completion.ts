@@ -7,7 +7,11 @@ import { finishAttempt } from "../../actions";
 
 type SaveRef = { current: Promise<unknown> | null };
 
-export function useAttemptCompletion(attemptId: string, saveInFlight: SaveRef) {
+export function useAttemptCompletion(
+  attemptId: string,
+  saveInFlight: SaveRef,
+  recapHref = `/siswa/rekap/${attemptId}`,
+) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const finishing = useRef(false);
@@ -26,13 +30,13 @@ export function useAttemptCompletion(attemptId: string, saveInFlight: SaveRef) {
     try {
       const result = await finishAttempt(attemptId);
       if ("error" in result) throw new Error(result.error.message);
-      router.push(`/siswa/rekap/${result.attemptId}`);
+      router.push(recapHref);
     } catch (error) {
       console.error("Could not finish student attempt:", error);
       toast.error(error instanceof Error ? error.message : "TKA belum dapat diselesaikan.");
       finishing.current = false;
       setPending(false);
     }
-  }, [attemptId, router, saveInFlight]);
+  }, [attemptId, recapHref, router, saveInFlight]);
   return { pending, complete };
 }

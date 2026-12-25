@@ -3,35 +3,34 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { QuestionCard } from "@/components/siswa/QuestionCard";
 import { QuestionProgress } from "@/components/siswa/QuestionProgress";
-import type { AttemptAnswer, Question } from "@/lib/types";
+import type { AttemptAnswer, Question, QuestionAnswerValue } from "@/lib/types";
 import { ExamTimer } from "./ExamTimer";
 import { QuestionControls } from "./QuestionControls";
 import { saveAnswer } from "../../actions";
 import { useAttemptCompletion } from "./use-attempt-completion";
-type QuestionItem = { order_no: number; question: Pick<Question, "id" | "question_text" | "options"> };
+type StudentQuestion = Pick<Question, "id" | "question_type" | "question_text" | "passage" | "passage_group" | "options">;
+type QuestionItem = { order_no: number; question: StudentQuestion };
 type RunnerProps = {
   attemptId: string;
   title: string;
   questions: QuestionItem[];
   initialAnswers: Pick<AttemptAnswer, "question_id" | "selected_answer">[];
   initialRemainingSeconds: number | null;
+  recapHref?: string;
 };
-export function QuestionRunner({ attemptId, title, questions, initialAnswers, initialRemainingSeconds }: RunnerProps) {
+export function QuestionRunner({ attemptId, title, questions, initialAnswers, initialRemainingSeconds, recapHref }: RunnerProps) {
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>(() =>
-    Object.fromEntries(initialAnswers.flatMap(({ question_id, selected_answer }) => {
-      const option = Array.isArray(selected_answer) ? selected_answer[0] : null;
-      return option ? [[question_id, option]] : [];
-    })),
+  const [answers, setAnswers] = useState<Record<string, QuestionAnswerValue>>(() =>
+    Object.fromEntries(initialAnswers.map(({ question_id, selected_answer }) => [question_id, selected_answer])),
   );
   const [saving, setSaving] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const saveInFlight = useRef<Promise<unknown> | null>(null);
-  const { pending, complete } = useAttemptCompletion(attemptId, saveInFlight);
+  const { pending, complete } = useAttemptCompletion(attemptId, saveInFlight, recapHref);
   const current = questions[index];
   const selectedAnswer = answers[current.question.id] ?? null;
-  const answeredCount = questions.filter(({ question }) => Boolean(answers[question.id])).length;
-  const selectAnswer = async (answer: string) => {
+  const answeredCount = questions.filter(({ question }) => hasAnswer(answers[question.id])).length;
+  const selectAnswer = async (answer: QuestionAnswerValue) => {
     const questionId = current.question.id;
     const previousAnswer = answers[questionId];
     setAnswers((previous) => ({ ...previous, [questionId]: answer }));
@@ -62,7 +61,7 @@ export function QuestionRunner({ attemptId, title, questions, initialAnswers, in
     <div className="space-y-5">
       <h2 className="text-lg font-semibold text-[#023E8A]">{title}</h2>
       <QuestionProgress current={index + 1} total={questions.length} answeredCount={answeredCount} timerSlot={timerSlot} />
-      <QuestionCard question={current.question} selectedAnswer={selectedAnswer} onSelect={selectAnswer} disabled={saving || pending} saving={saving} />
+      <QuestionCard question={current.question} value={selectedAnswer} onChange={selectAnswer} disabled={saving || pending} />
       <QuestionControls
         index={index}
         total={questions.length}
@@ -78,4 +77,9 @@ export function QuestionRunner({ attemptId, title, questions, initialAnswers, in
       />
     </div>
   );
+}
+
+function hasAnswer(answer: QuestionAnswerValue | undefined) {
+  if (Array.isArray(answer)) return answer.some((value) => value.trim());
+  return answer !== null && answer !== undefined && Object.values(answer).some((value) => value.trim());
 }

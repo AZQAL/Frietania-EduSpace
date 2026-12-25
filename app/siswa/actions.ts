@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getStudentSession } from "@/lib/auth/session";
+import type { QuestionAnswerValue } from "@/lib/types";
 import { actionError, type ActionError } from "./action-result";
 import { finishStudentAttempt } from "./finish-attempt";
 import { saveStudentAnswer } from "./save-answer";
@@ -30,11 +31,15 @@ export async function startAttempt(tryoutId: string) {
 }
 
 export async function saveAnswer(input: {
-  attemptId: string; questionId: string; selectedAnswer: string;
+  attemptId: string; questionId: string; selectedAnswer: QuestionAnswerValue;
 }) {
   const parsed = z.object({
     attemptId: z.string().guid(), questionId: z.string().guid(),
-    selectedAnswer: z.string().min(1),
+    selectedAnswer: z.union([
+      z.array(z.string()),
+      z.record(z.string(), z.string()),
+      z.null(),
+    ]),
   }).safeParse(input);
   if (!parsed.success) return actionError("INVALID_INPUT", "Data jawaban tidak valid");
   return run("saveAnswer", (studentId) => saveStudentAnswer(studentId, parsed.data));
