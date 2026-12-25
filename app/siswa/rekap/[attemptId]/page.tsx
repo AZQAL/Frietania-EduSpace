@@ -27,23 +27,10 @@ async function RecapContent({ params }: PageProps) {
     getAttemptAnswers(client, attempt.id),
   ]);
   const answerByQuestion = new Map(answers.map((answer) => [answer.question_id, answer]));
-  const items = questions.map(({ order_no, question }) => {
-    const answer = answerByQuestion.get(question.id);
-    const selectedAnswer = answer?.selected_answer ?? null;
-    const answered = Array.isArray(selectedAnswer)
-      ? selectedAnswer.some((value) => value.trim())
-      : selectedAnswer !== null && Object.values(selectedAnswer).some((value) => value.trim());
-    return {
-      orderNo: order_no,
-      questionText: question.question_text,
-      questionType: question.question_type,
-      selectedAnswer,
-      correctAnswer: question.correct_answer,
-      answered,
-      isCorrect: answered && (answer?.is_correct ??
-        selectedAnswer === question.correct_answer),
-    };
-  });
+  const items = questions.map(({ question }) => ({
+    question,
+    answer: answerByQuestion.get(question.id) ?? null,
+  }));
   const progress = attempt.total_count > 0
     ? Math.min(100, (attempt.correct_count / attempt.total_count) * 100)
     : 0;
