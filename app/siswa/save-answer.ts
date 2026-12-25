@@ -1,5 +1,5 @@
 import "server-only";
-import { getAttemptById, upsertAnswer } from "@/lib/queries/attempts";
+import { getAttemptById, saveAnswer } from "@/lib/queries/attempts";
 import { createStudentAdminClient } from "./supabase-admin";
 import { actionError } from "./action-result";
 
@@ -14,7 +14,7 @@ export async function saveStudentAnswer(
     await Promise.all([
       client.from("tryout_questions").select("question_id")
         .eq("tryout_id", attempt.tryout_id).eq("question_id", input.questionId).maybeSingle(),
-      client.from("questions").select("options, correct_answer")
+      client.from("questions").select("options")
         .eq("id", input.questionId).maybeSingle(),
     ]);
   if (linkError) throw linkError;
@@ -23,10 +23,6 @@ export async function saveStudentAnswer(
   const options = question.options as { key: string }[] | Record<string, string>;
   const keys = Array.isArray(options) ? options.map((option) => option.key) : Object.keys(options);
   if (!keys.includes(input.selectedAnswer)) return actionError("INVALID_ANSWER", "Pilihan jawaban tidak valid");
-  await upsertAnswer(client, {
-    attemptId: attempt.id, questionId: input.questionId,
-    selectedAnswer: input.selectedAnswer,
-    isCorrect: input.selectedAnswer === question.correct_answer,
-  });
+  await saveAnswer(client, attempt.id, input.questionId, [input.selectedAnswer]);
   return { ok: true as const };
 }

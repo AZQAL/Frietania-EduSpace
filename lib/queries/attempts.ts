@@ -1,11 +1,12 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Attempt, AttemptAnswer, Question, Student, Subject, Tryout } from "@/lib/types";
+import type { Attempt, AttemptAnswer, Question, QuestionAnswerValue, Student, Subject, Tryout } from "@/lib/types";
+import { persistAttemptScore } from "./attempts-scoring";
+export { isAnswerCorrect } from "./attempts-scoring";
 
 type AttemptDetails = Attempt & { tryout: (Tryout & { subject: Subject }) | null; subject: Subject | null; student: Student | null };
 type TryoutQuestion = { order_no: number; question: Question };
 type NewAttempt = { studentId: string; tryoutId: string; subjectId: string };
-type AnswerInput = { attemptId: string; questionId: string; selectedAnswer: string | null; isCorrect: boolean | null };
 
 export async function getAttemptById(client: SupabaseClient, attemptId: string) {
   const { data, error } = await client.from("attempts")
@@ -63,31 +64,28 @@ export async function createAttempt(client: SupabaseClient, input: NewAttempt) {
   return data as Attempt;
 }
 
-export async function upsertAnswer(client: SupabaseClient, input: AnswerInput) {
+export async function saveAnswer(
+  client: SupabaseClient, attemptId: string, questionId: string, selectedAnswer: QuestionAnswerValue,
+) {
   const { data, error } = await client.from("attempt_answers").upsert({
-    attempt_id: input.attemptId,
-    question_id: input.questionId,
-    selected_answer: input.selectedAnswer,
-    is_correct: input.isCorrect,
+    attempt_id: attemptId,
+    question_id: questionId,
+    selected_answer: selectedAnswer,
+    is_correct: null,
+    answered_at: new Date().toISOString(),
   }, { onConflict: "attempt_id,question_id" }).select("*").single();
   if (error) throw error;
   if (!data) throw new Error("Jawaban tidak ditemukan setelah disimpan");
   return data as AttemptAnswer;
 }
 
-export async function finishAttempt(
-  client: SupabaseClient,
-  input: { attemptId: string; score: number; correctCount: number; totalCount: number },
-) {
-  if (!Number.isFinite(input.score)) throw new Error("Skor attempt tidak valid");
-  const { data, error } = await client.from("attempts").update({
-    status: "completed",
-    finished_at: new Date().toISOString(),
-    score: Number(input.score.toFixed(2)),
-    correct_count: input.correctCount,
-    total_count: input.totalCount,
-  }).eq("id", input.attemptId).select("*").single();
-  if (error) throw error;
-  if (!data) throw new Error("Attempt tidak ditemukan setelah diselesaikan");
-  return data as Attempt;
+export async function finishAttempt(client: SupabaseClient, attemptId: string): Promise<Attempt> {
+  const attempt = await getAttemptById(client, attemptId);
+  if (!attempt) throw new Error("Attempt tidak ditemukan");
+  if (attempt.status === "completed" || attempt.status === "finished") return attempt;
+  if (attempt.status !== "in_progress") throw new Error("Attempt tidak dapat diselesaikan");
+  const [questions, answers] = await Promise.all([
+    getTryoutQuestions(client, attempt.tryout_id), getAttemptAnswers(client, attempt.id),
+  ]);
+  return persistAttemptScore(client, attempt, questions.map(({ question }) => question), answers);
 }
