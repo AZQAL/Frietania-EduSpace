@@ -1,4 +1,4 @@
-import { detectQuestionType, normalizeDifficultyLabel, parsePassageHeader, splitBlocks } from "./utils";
+import { normalizeDifficultyLabel, parsePassageHeader, parseQuestionBlock, splitBlocks } from "./utils";
 import type { KeyEntry, ParseResult, ParsedQuestion, PassageBlock } from "./types";
 import type { QuestionType } from "@/lib/types";
 const questionMarker = /^[ \t]*(?:Nomor[ \t]+\d+\b|\d+[.)])[ \t]*/im;
@@ -43,27 +43,6 @@ function parsePassage(block: string): PassageBlock | undefined {
   const body = block.slice(lineEnd + 1), next = questionMarker.exec(body);
   return { ...header, text: body.slice(0, next?.index ?? body.length).trim() };
 }
-function parseQuestion(block: { no: number; text: string }) {
-  const questionStart = questionMarker.exec(block.text);
-  const body = questionStart ? block.text.slice(questionStart.index + questionStart[0].length) : block.text, question_type = detectQuestionType(block.text);
-  const options: Record<string, string> = {};
-  const lines: string[] = [];
-  let statementColumn = -1;
-  for (const line of body.split(/\r?\n/)) {
-    const cells = tableCells(line);
-    const statementIndex = cells.findIndex((cell) => /pernyataan/i.test(cell));
-    if (cells.length > 1 && statementIndex >= 0 && cells.some((cell) => /benar|salah|sesuai|setuju/i.test(cell))) {
-      statementColumn = statementIndex; continue;
-    }
-    if (statementColumn >= 0 && cells.length > 1 && cells[statementColumn]) {
-      options[String.fromCharCode(65 + Object.keys(options).length)] = cells[statementColumn]; continue;
-    }
-    const option = /^\s*([A-D])[.)]\s*(.+)$/i.exec(line);
-    if (option) { options[option[1].toUpperCase()] = option[2].trim(); continue; }
-    lines.push(line);
-  }
-  return { no: block.no, question_type, question_text: lines.join("\n").trim(), options };
-}
 export function parseMode1(rawText: string): ParseResult {
   const heading = /^[ \t]*(?:#{1,6}\s*)?KUNCI\s+JAWABAN\b[^\r\n]*/im.exec(rawText);
   const questionText = heading ? rawText.slice(0, heading.index) : rawText, keyText = heading ? rawText.slice(heading.index + heading[0].length) : "";
@@ -71,7 +50,7 @@ export function parseMode1(rawText: string): ParseResult {
   const keys = new Map(parseKeys(keyText).map((entry) => [entry.no, entry]));
   const passages = blocks.map((block) => parsePassage(block.text)).filter((item): item is PassageBlock => Boolean(item));
   const questions: ParsedQuestion[] = blocks.map((block) => {
-    const parsed = parseQuestion(block);
+    const parsed = parseQuestionBlock(block);
     const entry = keys.get(block.no);
     const errors: string[] = [];
     if (!parsed.question_text) errors.push("Teks soal tidak ditemukan.");

@@ -1,4 +1,4 @@
-import { detectQuestionType, normalizeDifficultyLabel, parsePassageHeader, splitBlocks } from "./utils";
+import { normalizeDifficultyLabel, parsePassageHeader, parseQuestionBlock, splitBlocks } from "./utils";
 import type { KeyEntry, ParseResult, ParsedQuestion, PassageBlock } from "./types";
 import type { QuestionType } from "@/lib/types";
 
@@ -55,27 +55,11 @@ function parsePassage(text: string): PassageBlock | undefined {
   const body = text.slice(end + 1), next = marker.exec(body);
   return { ...header, text: body.slice(0, next?.index ?? body.length).trim() };
 }
-function parseQuestion(block: { no: number; text: string }) {
-  const start = marker.exec(block.text), body = start ? block.text.slice(start.index + start[0].length) : block.text;
-  const question_type = detectQuestionType(block.text), options: Record<string, string> = {}, textLines: string[] = [];
-  let statementColumn = -1;
-  for (const line of body.split(/\r?\n/)) {
-    const row = cells(line), column = row.findIndex((cell) => /pernyataan/i.test(cell));
-    if (row.length > 1 && column >= 0 && row.some((cell) => /benar|salah|sesuai|setuju/i.test(cell))) { statementColumn = column; continue; }
-    if (statementColumn >= 0 && row.length > 1 && row[statementColumn]) {
-      options[String.fromCharCode(65 + Object.keys(options).length)] = row[statementColumn]; continue;
-    }
-    const option = /^\s*([A-D])[.)]\s*(.+)$/i.exec(line);
-    if (option) { options[option[1].toUpperCase()] = option[2].trim(); continue; }
-    textLines.push(line);
-  }
-  return { no: block.no, question_type, question_text: textLines.join("\n").trim(), options };
-}
 export function parseMode2(rawSoal: string, rawKunci: string): ParseResult {
   const blocks = splitBlocks(rawSoal), keys = new Map(parseKeys(rawKunci).map((entry) => [entry.no, entry]));
   const passages = blocks.map((block) => parsePassage(block.text)).filter((item): item is PassageBlock => Boolean(item));
   const questions: ParsedQuestion[] = blocks.map((block) => {
-    const parsed = parseQuestion(block), entry = keys.get(block.no), errors: string[] = [];
+    const parsed = parseQuestionBlock(block), entry = keys.get(block.no), errors: string[] = [];
     if (!parsed.question_text) errors.push("Teks soal tidak ditemukan.");
     if (["single_choice", "multiple_choice"].includes(parsed.question_type)) {
       for (const letter of ["A", "B", "C", "D"]) if (!parsed.options[letter]) errors.push(`Opsi ${letter} tidak ditemukan.`);
