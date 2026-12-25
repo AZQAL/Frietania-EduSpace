@@ -60,7 +60,7 @@ async function RecapContent({ params }: PageProps) {
           Benar {attempt.correct_count}/{attempt.total_count}
         </p>
         <Progress value={progress} aria-label="Progres nilai TKA"
-          className="h-2 [&_[data-slot=progress-indicator]]:bg-[#00B4D8]" />
+          className="h-2 **:data-[slot=progress-indicator]:bg-[#00B4D8]" />
       </section>
       <RecapList items={items} />
       <Button render={<Link href="/siswa/pilih-mapel" />}

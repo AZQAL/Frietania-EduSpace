@@ -30,7 +30,7 @@ export function QuestionProgress({
       <Progress
         value={value}
         aria-label={`Progres soal ${current} dari ${total}`}
-        className="h-2 [&_[data-slot=progress-indicator]]:bg-[#00B4D8]"
+        className="h-2 **:data-[slot=progress-indicator]:bg-[#00B4D8]"
       />
       <Badge variant="secondary" className="max-w-full text-xs sm:text-sm">
         Terjawab: {answeredCount}/{total}
