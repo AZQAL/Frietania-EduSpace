@@ -38,3 +38,13 @@ export function formatScore(score: number | null | undefined): string {
   if (score === null || score === undefined || Number.isNaN(score)) return "-";
   return score.toFixed(2);
 }
+
+export function getKategoriTka(score: number | null): { label: string; colorClass: string } {
+  if (score === null || !Number.isFinite(score)) {
+    return { label: "-", colorClass: "bg-muted text-muted-foreground" };
+  }
+  if (score >= 95) return { label: "Istimewa", colorClass: "bg-yellow-100 text-yellow-800" };
+  if (score >= 75) return { label: "Baik", colorClass: "bg-green-100 text-green-700" };
+  if (score >= 60) return { label: "Memadai", colorClass: "bg-amber-100 text-amber-700" };
+  return { label: "Kurang", colorClass: "bg-red-100 text-red-700" };
+}
