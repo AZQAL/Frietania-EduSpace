@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import {
   BookOpen,
+  CircleHelp,
   FileText,
   History,
   LayoutDashboard,
@@ -48,9 +49,14 @@ const riwayat = {
   label: "Riwayat",
   icon: <History aria-hidden="true" />,
 };
+const panduan = {
+  href: "/guru/panduan-impor",
+  label: "Panduan",
+  icon: <CircleHelp aria-hidden="true" />,
+};
 
-const primary = [dashboard, kelas, tryout, ranking, bankSoal, pembahasan, riwayat];
-const more = [bankSoal, pembahasan, riwayat];
+const primary = [dashboard, kelas, tryout, ranking, bankSoal, pembahasan, riwayat, panduan];
+const more = [bankSoal, pembahasan, riwayat, panduan];
 
 async function GuruLayoutContent({
   children,
