@@ -1,13 +1,17 @@
 import type { QuestionOption, QuestionType } from "@/lib/types";
-import { detectQuestionType, normalizeDocxText, parsePassageHeader } from "./utils";
+import { normalizeDocxText, parsePassageHeader } from "./utils";
 
 type Block = { no: number; text: string };
 type OptionMap = Record<string, string>;
 const cleanOption = (text: string) => text.replace(/(?:[☐☑□]|\[\s*[x ]?\s*\])/gi, "").trim();
-const cleanStem = (text: string) => {
-  const instruction = /\bPilih\s+(?:pada\s+setiap\s+pilihan|semua|jawaban\s+yang\s+benar)\b/i.exec(text);
-  return (instruction ? text.slice(0, instruction.index) : text).trim();
-};
+function detectBlockType(text: string): QuestionType {
+  const normalized = text.toLocaleLowerCase("id-ID");
+  if (/benar\s+(?:atau|\/)\s*salah|benar\s*\/\s*salah|benar[\s\S]*salah/i.test(normalized)) return "true_false";
+  if (/sesuai\s*(?:\/|atau)\s*tidak\s+sesuai|setuju\s*(?:\/|atau)\s*tidak\s+setuju/i.test(normalized)) return "matching";
+  if (/jawaban\s+benar\s+lebih\s+dari\s+satu|pilih\s+semua|pilih\s+pada\s+setiap\s+pilihan|[☐☑□]/i.test(normalized)) return "multiple_choice";
+  return "single_choice";
+}
+const cleanStem = (text: string) => text.replace(/\bPilih\s+(?:pada\s+setiap\s+pilihan|semua|jawaban\s+yang\s+benar)\b[\s\S]*$/i, "").trim();
 function cellsFor(line: string, type: QuestionType) {
   if (line.includes("|")) return line.split("|").map((cell) => cell.trim());
   if (line.includes("\t")) return line.split("\t").map((cell) => cell.trim());
@@ -48,7 +52,7 @@ export function parseQuestionBlock(block: Block) {
     ? text.slice(0, passageStart.index) : text;
   const marker = /^[ \t]*(?:[-*•▪◦][ \t]*)?(?:Nomor[ \t]+\d{1,3}\b|\d{1,3}(?:[.)][ \t]*|[ \t]*$))/im.exec(questionSource);
   const body = marker ? questionSource.slice(marker.index + marker[0].length) : questionSource;
-  const question_type = detectQuestionType(questionSource), options: OptionMap = {}, lines: string[] = [];
+  const question_type = detectBlockType(questionSource), options: OptionMap = {}, lines: string[] = [];
   const isStatements = question_type === "true_false" || question_type === "matching";
   let statementColumn = -1, tableMode = false, autoKey = 0;
   const add = (key: string, value: string) => { if (value.trim()) options[key] = cleanOption(value); };

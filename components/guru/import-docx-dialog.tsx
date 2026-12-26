@@ -15,6 +15,9 @@ type Result = { summary: { total_parsed: number; total_inserted: number; total_e
 type ApiResult = { success?: boolean; error?: string; summary?: Result["summary"]; errors?: Result["errors"] };
 const maxFileSize = 2 * 1024 * 1024;
 const validDocx = (file: File) => file.size > 0 && file.size <= maxFileSize && file.name.toLowerCase().endsWith(".docx");
+const formatError = (messages: string[]) => messages.some((message) =>
+  /heading kunci jawaban|opsi [a-d]|format kunci|pernyataan soal|tidak ditemukan/i.test(message));
+const formatMessage = "Format DOCX belum sesuai template. Silakan unduh Template DOCX, lalu salin soal Anda ke dalam template tersebut.";
 
 export function ImportDocxDialog({ open, onOpenChange, subjects, tryouts }: Props) {
   const router = useRouter();
@@ -22,6 +25,7 @@ export function ImportDocxDialog({ open, onOpenChange, subjects, tryouts }: Prop
   const [tryoutId, setTryoutId] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [formatNotice, setFormatNotice] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const availableTryouts = tryouts?.filter((tryout) => tryout.subject_id === subjectId) ?? [];
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -33,15 +37,20 @@ export function ImportDocxDialog({ open, onOpenChange, subjects, tryouts }: Prop
     if (!(kunci instanceof File) || !kunci.name) form.delete("file_kunci");
     form.set("subject_id", subjectId);
     if (tryoutId) form.set("tryout_id", tryoutId); else form.delete("tryout_id");
-    setError(""); setResult(null); setPending(true);
+    setError(""); setFormatNotice(false); setResult(null); setPending(true);
     try {
       const response = await fetch("/api/guru/questions/import-docx", { method: "POST", body: form });
       const body = await response.json() as ApiResult;
       if (!response.ok || !body.success || !body.summary || !body.errors) throw new Error(body.error ?? "Impor soal gagal.");
       setResult({ summary: body.summary, errors: body.errors });
+      if (formatError(body.errors.map((item) => item.message))) setFormatNotice(true);
       toast.success("Impor soal selesai.");
       router.refresh();
-    } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Impor soal gagal."); }
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Impor soal gagal.";
+      setError(formatError([message]) ? formatMessage : message);
+      toast.error(formatError([message]) ? formatMessage : message);
+    }
     finally { setPending(false); }
   }
   return <Dialog open={open} onOpenChange={(next) => { if (!pending) onOpenChange(next); }}>
@@ -60,6 +69,9 @@ export function ImportDocxDialog({ open, onOpenChange, subjects, tryouts }: Prop
             <SelectItem key={tryout.id} value={tryout.id}>{tryout.title}</SelectItem>)}</SelectContent>
         </Select>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {formatNotice && <div role="alert" className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <p>{formatMessage}</p><a className="font-medium text-[#023E8A] underline" href="/api/guru/questions/template-docx">Unduh Template DOCX</a>
+        </div>}
         {result && <ImportResultSummary result={result} />}
         <DialogFooter className="flex-wrap sm:justify-between">
           <a className="text-sm text-primary underline" href="/api/guru/questions/template-docx">Unduh Template DOCX</a>
