@@ -22,6 +22,7 @@ export function AssignQuestionDialog({ open, onOpenChange, tryout, existingQuest
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
   const [difficulty, setDifficulty] = useState("all");
+  const filterValue = { search, type, difficulty };
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const existing = new Set(existingQuestionIds);
@@ -55,8 +56,9 @@ export function AssignQuestionDialog({ open, onOpenChange, tryout, existingQuest
     <Dialog open={open} onOpenChange={reset}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader><DialogTitle>Assign Soal</DialogTitle></DialogHeader>
-        <AssignQuestionFilters search={search} type={type} difficulty={difficulty}
-          onSearch={setSearch} onType={setType} onDifficulty={setDifficulty} />
+        <AssignQuestionFilters key={`${filterValue.search}-${filterValue.type}-${filterValue.difficulty}`} value={filterValue}
+          onChange={(next) => { setSearch(next.search); setType(next.type); setDifficulty(next.difficulty); }}
+          onReset={() => { setSearch(""); setType("all"); setDifficulty("all"); }} />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-slate-600">{selectedIds.length} soal dipilih dari {filtered.length}</p>
           <div className="flex gap-2">
