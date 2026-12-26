@@ -76,13 +76,13 @@ export async function getRankingStudents(
   if (error) throw new Error(`Gagal mengambil ranking siswa: ${error.message}`);
   if (!data || count === null) throw new Error("Respons ranking siswa tidak lengkap");
 
-  const rows = (data as unknown as RankingQueryRow[]).map((item): RankingStudentRow => {
+  const rows = (data as unknown as RankingQueryRow[]).map((item): RankingStudentRow | null => {
     const student = relationOne(item.student);
     const tryout = relationOne(item.tryout);
     const subject = relationOne(item.subject);
     const score = Number(item.score);
     if (!student || !tryout || !subject || !Number.isFinite(score) || !item.finished_at) {
-      throw new Error(`Data ranking attempt ${item.id} tidak lengkap atau tidak valid`);
+      return null;
     }
     return {
       id: item.id,
@@ -96,7 +96,7 @@ export async function getRankingStudents(
       tryout_title: tryout.title,
       subject_name: subject.name,
     };
-  });
+  }).filter((row): row is RankingStudentRow => row !== null);
 
   return { rows, total: count, page, pageSize, totalPages: Math.ceil(count / pageSize) };
 }
