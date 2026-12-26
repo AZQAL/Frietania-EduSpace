@@ -3,7 +3,8 @@ import { Badge } from "@/components/ui/badge";
 import { TableCell, TableRow } from "@/components/ui/table";
 import type { RankingStudentRow } from "@/lib/queries/ranking";
 
-function formatFinishedAt(value: string) {
+function formatFinishedAt(value: string | null) {
+  if (!value) return "Belum tercatat";
   const timestamp = Date.parse(value);
   if (!Number.isFinite(timestamp)) return value;
   return new Intl.DateTimeFormat("id-ID", {
