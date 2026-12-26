@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { removeQuestionAction, reorderQuestionsAction } from "@/app/guru/tryout/actions";
 import {
@@ -11,10 +12,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Question } from "@/lib/types";
 
-type Props = { tryoutId: string; questions: Question[] };
+type AssignedQuestion = Question & { order_no: number };
+type Props = { tryoutId: string; questions: AssignedQuestion[] };
 const preview = (text: string) => text.length > 120 ? `${text.slice(0, 117)}...` : text;
 
 export function TryoutQuestionList({ tryoutId, questions }: Props) {
+  const router = useRouter();
   const [removing, setRemoving] = useState<Question | null>(null);
   const [pending, setPending] = useState(false);
   async function move(index: number, offset: number) {
@@ -27,6 +30,7 @@ export function TryoutQuestionList({ tryoutId, questions }: Props) {
       const result = await reorderQuestionsAction(tryoutId, ids);
       if (!result.success) throw new Error(result.error);
       toast.success("Urutan soal diperbarui");
+      router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal mengurutkan soal.");
     } finally { setPending(false); }
@@ -39,6 +43,7 @@ export function TryoutQuestionList({ tryoutId, questions }: Props) {
       if (!result.success) throw new Error(result.error);
       toast.success("Soal dihapus dari Try Out");
       setRemoving(null);
+      router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal menghapus soal.");
     } finally { setPending(false); }
@@ -48,7 +53,7 @@ export function TryoutQuestionList({ tryoutId, questions }: Props) {
       {questions.length === 0 ? <p className="rounded-xl border bg-white p-5 text-sm text-slate-500">Belum ada soal di Try Out ini.</p> : (
         <ol className="space-y-3">{questions.map((question, index) => (
           <li key={question.id} className="flex min-w-0 items-start gap-3 rounded-xl border bg-white p-4">
-            <span className="pt-2 text-sm font-semibold text-primary">{index + 1}.</span>
+            <span className="pt-2 text-sm font-semibold text-primary">{question.order_no}.</span>
             <div className="min-w-0 flex-1 space-y-2">
               <p className="text-sm">{preview(question.question_text)}</p>
               <div className="flex flex-wrap gap-1.5">

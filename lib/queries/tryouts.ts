@@ -51,17 +51,17 @@ export async function deleteTryout(id: string): Promise<void> {
   if (error) throwSupabaseError(error);
 }
 
-export async function getTryoutQuestions(tryout_id: string): Promise<Question[]> {
+export async function getTryoutQuestions(tryout_id: string): Promise<(Question & { order_no: number })[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.from("tryout_questions")
     .select("order_no, question:questions(*)").eq("tryout_id", tryout_id)
     .order("order_no", { ascending: true });
   if (error) throwSupabaseError(error);
   if (!data) throw new Error("Soal try out tidak ditemukan setelah dimuat");
-  return (data as unknown as { question: Question | Question[] | null }[]).map(({ question }) => {
+  return (data as unknown as { order_no: number; question: Question | Question[] | null }[]).map(({ order_no, question }) => {
     const item = Array.isArray(question) ? question[0] : question;
     if (!item) throw new Error(`Soal tidak ditemukan pada try out ${tryout_id}`);
-    return item;
+    return { ...item, order_no };
   });
 }
 

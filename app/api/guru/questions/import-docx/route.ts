@@ -4,7 +4,7 @@ import { createSupabaseServerClient } from "@/lib/queries/students-server";
 import { createQuestionSchema } from "@/lib/validators/question";
 import { parseDocx } from "@/lib/docx/parser";
 import { bulkInsertQuestions, type QuestionInsert } from "@/lib/queries/questions";
-import { assignQuestionsToTryout } from "@/lib/queries/tryouts";
+import { assignQuestions } from "@/lib/queries/tryout-questions";
 
 const maxFileSize = 2 * 1024 * 1024;
 const docxFileSchema = z.instanceof(File)
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
     const inserted = await bulkInsertQuestions(rows);
     errors.push(...inserted.errors.map(({ index, message }) => ({ no: numbers[index], message })));
     if (validation.data.tryout_id && inserted.insertedIds.length)
-      await assignQuestionsToTryout(validation.data.tryout_id, inserted.insertedIds);
+      await assignQuestions(validation.data.tryout_id, inserted.insertedIds);
     return NextResponse.json({
       success: true,
       summary: { total_parsed: parsed.summary.total_parsed, total_inserted: inserted.inserted,
