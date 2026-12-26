@@ -4,6 +4,7 @@ import { TryoutFormTrigger } from "@/components/guru/TryoutFormTrigger";
 import { TryoutTable } from "@/components/guru/tryout-table";
 import { listSubjects } from "@/lib/queries/subjects";
 import { listTryouts, type TryoutFilters } from "@/lib/queries/tryouts";
+import { listAvailableClasses } from "@/lib/queries/tryout-classes";
 import { tryoutTypeEnum } from "@/lib/validators/tryout";
 import { z } from "zod";
 
@@ -27,13 +28,15 @@ async function TryoutContent({ searchParams }: PageProps) {
   if (values.class) filters.class = values.class;
   if (values.publish === "published") filters.is_published = true;
   if (values.publish === "draft") filters.is_published = false;
-  const [tryouts, subjects] = await Promise.all([listTryouts(filters), listSubjects()]);
+  const [tryouts, subjects, availableClasses] = await Promise.all([
+    listTryouts(filters), listSubjects(), listAvailableClasses(),
+  ]);
 
   return (
     <section className="mx-auto w-full max-w-7xl space-y-5">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-semibold text-primary">Try Out</h1>
-        <TryoutFormTrigger subjects={subjects} />
+        <TryoutFormTrigger subjects={subjects} availableClasses={availableClasses} />
       </header>
       <form method="get" className="grid gap-3 rounded-xl border bg-white p-4 sm:grid-cols-5">
         <label className="space-y-1 text-sm font-medium">Mapel
@@ -44,7 +47,7 @@ async function TryoutContent({ searchParams }: PageProps) {
         </label>
         <label className="space-y-1 text-sm font-medium">Kelas
           <select name="class" defaultValue={values.class} className="h-10 w-full rounded-lg border bg-white px-3 font-normal">
-            <option value="">Semua kelas</option><option value="6">Kelas 6</option><option value="9">Kelas 9</option>
+            <option value="">Semua kelas</option>{availableClasses.map((item) => <option key={item} value={item}>Kelas {item}</option>)}
           </select>
         </label>
         <label className="space-y-1 text-sm font-medium">Tipe
@@ -60,7 +63,7 @@ async function TryoutContent({ searchParams }: PageProps) {
         </label>
         <button type="submit" className="self-end rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white">Filter</button>
       </form>
-      <TryoutTable tryouts={tryouts} subjects={subjects} />
+      <TryoutTable tryouts={tryouts} subjects={subjects} availableClasses={availableClasses} />
     </section>
   );
 }

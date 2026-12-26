@@ -10,10 +10,11 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Subject, Tryout } from "@/lib/types";
 import { createTryoutSchema, updateTryoutSchema } from "@/lib/validators/tryout";
+import { TryoutClassField } from "@/components/guru/TryoutClassField";
 type Values = { title: string; subject_id: string; class: string; type: string; duration_minutes: number; is_published: boolean };
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; subjects: Subject[]; initial?: Tryout };
+type Props = { open: boolean; onOpenChange: (open: boolean) => void; subjects: Subject[]; availableClasses: string[]; initial?: Tryout };
 const emptyValues: Values = { title: "", subject_id: "", class: "", type: "latihan", duration_minutes: 60, is_published: false };
-export function TryoutFormDialog({ open, onOpenChange, subjects, initial }: Props) {
+export function TryoutFormDialog({ open, onOpenChange, subjects, availableClasses, initial }: Props) {
   const resetKey = JSON.stringify([open, initial?.id, initial?.title, initial?.subject_id, initial?.class, initial?.type, initial?.duration_minutes, initial?.is_published]);
   const initialValues: Values = initial ? { title: initial.title, subject_id: initial.subject_id, class: initial.class ?? "", type: initial.type, duration_minutes: initial.duration_minutes, is_published: initial.is_published } : emptyValues;
   const [previousKey, setPreviousKey] = useState(resetKey);
@@ -64,12 +65,8 @@ export function TryoutFormDialog({ open, onOpenChange, subjects, initial }: Prop
               <SelectContent>{subjects.map((subject) => <SelectItem key={subject.id} value={subject.id}>{subject.name}</SelectItem>)}</SelectContent>
             </Select>
             {errors.subject_id && <p className="text-sm text-destructive">{errors.subject_id}</p>}</div>
-          <div className="space-y-2"><Label htmlFor="tryout-class">Kelas</Label>
-            <Select value={values.class || "all"} onValueChange={(value) => setValues({ ...values, class: value === "all" ? "" : value ?? "" })}>
-              <SelectTrigger id="tryout-class" className="h-10 w-full"><SelectValue placeholder="Semua kelas" /></SelectTrigger>
-              <SelectContent><SelectItem value="all">Semua kelas</SelectItem><SelectItem value="6">Kelas 6</SelectItem><SelectItem value="9">Kelas 9</SelectItem></SelectContent>
-            </Select>
-            {errors.class && <p className="text-sm text-destructive">{errors.class}</p>}</div>
+          <TryoutClassField value={values.class} classes={availableClasses}
+            onChange={(className) => setValues({ ...values, class: className })} error={errors.class} />
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2"><Label htmlFor="tryout-type">Tipe</Label>
               <Select value={values.type} onValueChange={(type) => setValues({ ...values, type: type ?? "" })}>

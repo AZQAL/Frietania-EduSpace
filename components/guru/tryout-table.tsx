@@ -14,9 +14,9 @@ import { TryoutTableMobile } from "@/components/guru/TryoutTableMobile";
 import { TryoutTableDialogs } from "@/components/guru/TryoutTableDialogs";
 import type { Subject, Tryout } from "@/lib/types";
 
-type Props = { tryouts: Tryout[]; subjects: Subject[] };
+type Props = { tryouts: Tryout[]; subjects: Subject[]; availableClasses: string[] };
 
-export function TryoutTable({ tryouts, subjects }: Props) {
+export function TryoutTable({ tryouts, subjects, availableClasses }: Props) {
   const router = useRouter();
   const subjectNames = new Map(subjects.map(({ id, name }) => [id, name]));
   const [deleting, setDeleting] = useState<Tryout | null>(null);
@@ -83,7 +83,7 @@ export function TryoutTable({ tryouts, subjects }: Props) {
         </div>
       </>}
       <TryoutFormDialog open={Boolean(editing)} onOpenChange={(open) => { if (!open) setEditing(null); }}
-        subjects={subjects} initial={editing ?? undefined} />
+        subjects={subjects} availableClasses={availableClasses} initial={editing ?? undefined} />
       <TryoutTableDialogs toggling={toggling} isToggling={isToggling}
         deleting={deleting} isDeleting={isDeleting}
         onToggleOpen={(open) => { if (!open && !isToggling) setToggling(null); }}
