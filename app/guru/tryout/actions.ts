@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/queries/students-server";
 import {
-  assignQuestionsToTryout, createTryout, deleteTryout, removeQuestionFromTryout,
-  reorderTryoutQuestions, updateTryout,
+  createTryout, deleteTryout, reorderTryoutQuestions, updateTryout,
 } from "@/lib/queries/tryouts";
+import { assignQuestions, removeQuestion } from "@/lib/queries/tryout-questions";
 import {
   assignQuestionsSchema, createTryoutSchema, reorderSchema, updateTryoutSchema,
 } from "@/lib/validators/tryout";
@@ -75,14 +75,14 @@ export async function togglePublishAction(id: string, is_published: boolean): Pr
 export async function assignQuestionsAction(tryout_id: string, question_ids: string[]): Promise<ActionResult> {
   return run(async () => {
     const values = assignQuestionsSchema.parse({ tryout_id, question_ids });
-    await assignQuestionsToTryout(values.tryout_id, values.question_ids);
+    await assignQuestions(values.tryout_id, values.question_ids);
   }, [`/guru/tryout/${tryout_id}`]);
 }
 
 export async function removeQuestionAction(tryout_id: string, question_id: string): Promise<ActionResult> {
   return run(async () => {
     const values = removeQuestionSchema.parse({ tryout_id, question_id });
-    await removeQuestionFromTryout(values.tryout_id, values.question_id);
+    await removeQuestion(values.tryout_id, values.question_id);
   }, [`/guru/tryout/${tryout_id}`]);
 }
 
