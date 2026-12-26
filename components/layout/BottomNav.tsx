@@ -1,8 +1,7 @@
 "use client";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MoreHorizontal } from "lucide-react";
+import { BookOpen, MoreHorizontal } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { TeacherLogoutAction } from "@/components/layout/TeacherLogoutAction";
@@ -12,7 +11,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-
 type NavItem = { href: string; label: string; icon: ReactNode };
 type BottomNavProps = {
   items: NavItem[];
@@ -29,12 +27,13 @@ export function BottomNav({
 }: BottomNavProps) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
-  const hasMore = Boolean(moreItems?.length);
+  const mapelItem: NavItem = { href: "/guru/mapel", label: "Mapel", icon: <BookOpen aria-hidden="true" /> };
+  const sheetItems = moreItems?.some((item) => item.href === "/guru/mapel") ? moreItems : [...(moreItems ?? []), mapelItem];
+  const hasMore = Boolean(sheetItems.length);
   const visibleItems = items.slice(0, hasMore ? 4 : 5);
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
-  const moreIsActive = moreItems?.some((item) => isActive(item.href)) ?? false;
-
+  const moreIsActive = sheetItems.some((item) => isActive(item.href));
   return (
     <nav
       aria-label="Navigasi utama"
@@ -73,7 +72,7 @@ export function BottomNav({
               <SheetTitle>Menu Lainnya</SheetTitle>
             </SheetHeader>
             <div className="flex flex-col gap-1 px-4">
-              {moreItems?.map(({ href, label, icon }) => {
+              {sheetItems.map(({ href, label, icon }) => {
                 const active = isActive(href);
                 return (
                   <Link
