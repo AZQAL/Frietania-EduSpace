@@ -61,9 +61,13 @@ const masterKelas = {
   icon: <School aria-hidden="true" />,
 };
 
-const primary = [dashboard, kelas, masterKelas, tryout, ranking, bankSoal, pembahasan, riwayat, panduan];
-const more = [bankSoal, pembahasan, riwayat, masterKelas, panduan];
-
+const mapel = {
+  href: "/guru/mapel",
+  label: "Mapel",
+  icon: <BookOpen aria-hidden="true" />,
+};
+const primary = [dashboard, kelas, tryout, ranking, bankSoal, pembahasan, riwayat, masterKelas, mapel, panduan];
+const more = [ranking, pembahasan, riwayat, mapel, masterKelas, panduan];
 async function GuruLayoutContent({
   children,
 }: {
@@ -71,7 +75,6 @@ async function GuruLayoutContent({
 }) {
   await connection();
   await requireTeacherSession();
-
   return (
     <>
       <Sidebar items={primary} moreItems={more} />
