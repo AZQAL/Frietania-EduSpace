@@ -4,7 +4,7 @@ import { HistoryTable } from "@/components/guru/HistoryTable";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAttemptHistory } from "@/lib/queries/history";
-import { listClasses } from "@/lib/queries/students";
+import { listClasses } from "@/lib/queries/classes";
 import { listSubjects } from "@/lib/queries/subjects";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -38,7 +38,7 @@ async function HistoryContent({ searchParams }: HistoryPageProps) {
   try {
     const [history, classes, subjects] = await Promise.all([
       getAttemptHistory({ classFilter, subjectId, dateFrom, dateTo, search, status, page, pageSize: 10 }),
-      listClasses(),
+      listClasses(true).then((items) => items.map((item) => item.name)),
       listSubjects(),
     ]);
     loaded = { history, classes, subjects };

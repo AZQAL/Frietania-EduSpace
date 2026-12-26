@@ -54,15 +54,15 @@ export function HistoryTable(props: HistoryTableProps) {
       <CardContent className="min-w-0 space-y-5">
         <HistoryFilters {...props} onChange={updateUrl} onReset={resetFilters} />
         <div className="overflow-x-auto rounded-lg border">
-          <Table className="min-w-[1100px]">
+          <Table className="min-w-[1320px]">
             <TableHeader className="bg-slate-50"><TableRow>
-              {["Nama Siswa", "Kelas", "Try Out", "Mapel", "Status", "Skor", "Benar/Total", "Mulai", "Selesai"].map((label) => <TableHead key={label}>{label}</TableHead>)}
+              {["Nama Siswa", "Kelas", "Try Out", "Mapel", "Status", "Skor", "Kategori", "Benar/Total", "Mulai", "Selesai", "Aksi"].map((label) => <TableHead key={label}>{label}</TableHead>)}
             </TableRow></TableHeader>
             <TableBody>
               {props.isLoading ? Array.from({ length: 5 }, (_, row) => <TableRow key={row}>
-                {Array.from({ length: 9 }, (_, cell) => <td className="p-3" key={cell}><Skeleton className="h-4 w-20" /></td>)}
+                {Array.from({ length: 11 }, (_, cell) => <td className="p-3" key={cell}><Skeleton className="h-4 w-20" /></td>)}
               </TableRow>) : props.rows.length ? props.rows.map((row) => <HistoryRow key={row.id} row={row} />) : (
-                <TableRow><td className="p-8 text-center text-sm text-slate-500" colSpan={9}>Belum ada riwayat nilai</td></TableRow>
+                <TableRow><td className="p-8 text-center text-sm text-slate-500" colSpan={11}>Belum ada riwayat nilai</td></TableRow>
               )}
             </TableBody>
           </Table>

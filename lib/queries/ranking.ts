@@ -1,77 +1,79 @@
 import "server-only";
-import type { Attempt, Student, Subject, Tryout } from "@/lib/types";
-import { createSupabaseServerClient } from "./students-server";
+import { createSupabaseServerClient, throwSupabaseError } from "./students-server";
 
-export type RankingStudentRow = {
-  id: string; student_id: string; name: string; class: string; score: number;
-  correct_count: number; total_count: number; attempt_count: number; finished_at: string | null;
-  tryout_title: string; subject_name: string;
-};
-export type RankingStudentsParams = {
-  classFilter?: string | "all"; search?: string; page?: number; pageSize?: number;
-  subjectId?: string; tryoutId?: string;
-};
-export type RankingStudentsResult = {
-  rows: RankingStudentRow[]; total: number; page: number; pageSize: number; totalPages: number;
-};
-type Joined<T> = T | T[] | null;
-type RankingQueryRow = Pick<Attempt, "id" | "student_id" | "correct_count" | "total_count" | "finished_at"> & {
-  subject_id: string | null;
-  score: number | string | null;
-  student: Joined<Pick<Student, "name" | "class">>;
-  tryout: Joined<Pick<Tryout, "title"> & { subject: Joined<Pick<Subject, "name">> }>;
-};
-function one<T>(relation: Joined<T>): T | null {
-  return Array.isArray(relation) ? relation[0] ?? null : relation;
+export type SubjectRankingRow = { student_id: string; name: string; class: string; score: number };
+export type ClassRankingRow = { student_id: string; name: string; class: string; scores: Record<string, number>; total: number };
+export type TotalSubjectRow = { subject_id: string; subject_name: string; top: { student_id: string; name: string; total: number }[] };
+
+function avg(values: number[]) {
+  const valid = values.filter(Number.isFinite);
+  return valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : 0;
 }
 
-export async function getRankingStudents(params: RankingStudentsParams = {}): Promise<RankingStudentsResult> {
-  const page = params.page ?? 1, pageSize = params.pageSize ?? 10;
-  if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(pageSize) || pageSize < 1) {
-    throw new RangeError("Parameter pagination ranking tidak valid");
-  }
-  const start = (page - 1) * pageSize;
+export async function getRankingBySubject(subjectId: string, studentClass?: string): Promise<SubjectRankingRow[]> {
   const supabase = await createSupabaseServerClient();
-  let studentQuery = supabase.from("students").select("id,name,class");
-  if (params.classFilter && params.classFilter !== "all") studentQuery = studentQuery.eq("class", params.classFilter);
-  if (params.search?.trim()) studentQuery = studentQuery.ilike("name", `%${params.search.trim()}%`);
-  const studentResult = await studentQuery;
-  if (studentResult.error) throw new Error(`Gagal memfilter siswa ranking: ${studentResult.error.message}`);
-  const matchedStudents = studentResult.data ?? [];
-  if (!matchedStudents.length) return { rows: [], total: 0, page, pageSize, totalPages: 0 };
+  let studentsQuery = supabase.from("students").select("id,name,class");
+  if (studentClass) studentsQuery = studentsQuery.eq("class", studentClass);
+  const [studentsResult, attemptsResult] = await Promise.all([
+    studentsQuery,
+    supabase.from("attempts").select("student_id,score").eq("status", "completed").eq("subject_id", subjectId).not("score", "is", null),
+  ]);
+  if (studentsResult.error) throwSupabaseError(studentsResult.error);
+  if (attemptsResult.error) throwSupabaseError(attemptsResult.error);
+  const scores = new Map<string, number[]>();
+  for (const row of attemptsResult.data ?? []) scores.set(row.student_id, [...(scores.get(row.student_id) ?? []), Number(row.score)]);
+  return (studentsResult.data ?? []).map((student) => ({
+    student_id: student.id, name: student.name, class: student.class,
+    score: Number(avg(scores.get(student.id) ?? []).toFixed(2)),
+  })).filter((row) => scores.has(row.student_id)).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "id"));
+}
 
-  let attemptQuery = supabase.from("attempts").select(
-    "id,student_id,subject_id,score,correct_count,total_count,finished_at,status,student:students(name,class),tryout:tryouts(title,subject:subjects(name))",
-  ).eq("status", "completed").not("finished_at", "is", null).not("score", "is", null)
-    .in("student_id", matchedStudents.map(({ id }) => id));
-  if (params.subjectId) attemptQuery = attemptQuery.eq("subject_id", params.subjectId);
-  if (params.tryoutId) attemptQuery = attemptQuery.eq("tryout_id", params.tryoutId);
-  const attemptResult = await attemptQuery.order("finished_at", { ascending: false });
-  if (attemptResult.error) throw new Error(`Gagal mengambil ranking siswa: ${attemptResult.error.message}`);
-
-  const source = (attemptResult.data ?? []) as unknown as RankingQueryRow[];
-  const grouped = new Map<string, { student: Pick<Student, "name" | "class">; scores: number[]; correct: number; total: number; latest: RankingQueryRow }>();
-  for (const item of source) {
-    const student = one(item.student), tryout = one(item.tryout);
-    if (!student || !tryout) continue;
-    const value = Number(item.score);
-    if (!Number.isFinite(value)) continue;
-    const current = grouped.get(item.student_id);
-    if (current) {
-      current.scores.push(value); current.correct += item.correct_count; current.total += item.total_count;
-    } else grouped.set(item.student_id, { student, scores: [value], correct: item.correct_count, total: item.total_count, latest: item });
+export async function getRankingByClass(studentClass: string): Promise<{ subjects: { id: string; name: string }[]; rows: ClassRankingRow[] }> {
+  const supabase = await createSupabaseServerClient();
+  const [studentsResult, subjectsResult, attemptsResult] = await Promise.all([
+    supabase.from("students").select("id,name,class").eq("class", studentClass),
+    supabase.from("subjects").select("id,name").eq("is_active", true).order("name"),
+    supabase.from("attempts").select("student_id,subject_id,score").eq("status", "completed").not("score", "is", null),
+  ]);
+  if (studentsResult.error) throwSupabaseError(studentsResult.error);
+  if (subjectsResult.error) throwSupabaseError(subjectsResult.error);
+  if (attemptsResult.error) throwSupabaseError(attemptsResult.error);
+  const studentIds = new Set((studentsResult.data ?? []).map((student) => student.id));
+  const values = new Map<string, Map<string, number[]>>();
+  for (const attempt of attemptsResult.data ?? []) {
+    if (!studentIds.has(attempt.student_id)) continue;
+    const subjectValues = values.get(attempt.student_id) ?? new Map();
+    subjectValues.set(attempt.subject_id, [...(subjectValues.get(attempt.subject_id) ?? []), Number(attempt.score)]);
+    values.set(attempt.student_id, subjectValues);
   }
-  const rows = [...grouped.entries()].map(([studentId, item]): RankingStudentRow => {
-    const tryout = one(item.latest.tryout);
-    const average = item.scores.reduce((sum, value) => sum + value, 0) / item.scores.length;
-    return {
-      id: item.latest.id, student_id: studentId, name: item.student.name, class: item.student.class,
-      score: Number(average.toFixed(2)), correct_count: item.correct, total_count: item.total,
-      attempt_count: item.scores.length, finished_at: item.latest.finished_at,
-      tryout_title: tryout?.title ?? "Try Out tidak diketahui",
-      subject_name: tryout ? one(tryout.subject)?.name ?? "Mapel tidak diketahui" : "Mapel tidak diketahui",
-    };
-  }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "id"));
-  const total = rows.length;
-  return { rows: rows.slice(start, start + pageSize), total, page, pageSize, totalPages: Math.ceil(total / pageSize) };
+  const rows = (studentsResult.data ?? []).map((student) => {
+    const subjectValues = values.get(student.id) ?? new Map();
+    const scores: Record<string, number> = Object.fromEntries((subjectsResult.data ?? []).map((subject) =>
+      [subject.id, Number(avg(subjectValues.get(subject.id) ?? []).toFixed(2))]));
+    const total = Number(Object.values(scores).reduce((a, b) => a + b, 0).toFixed(2));
+    return { student_id: student.id, name: student.name, class: student.class, scores, total };
+  }).filter((row) => row.total > 0).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "id"));
+  return { subjects: subjectsResult.data ?? [], rows };
+}
+
+export async function getRankingTotalBySubject(studentClass: string): Promise<TotalSubjectRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const [studentsResult, subjectsResult, attemptsResult] = await Promise.all([
+    supabase.from("students").select("id,name,class").eq("class", studentClass),
+    supabase.from("subjects").select("id,name").eq("is_active", true).order("name"),
+    supabase.from("attempts").select("student_id,subject_id,score").eq("status", "completed").not("score", "is", null),
+  ]);
+  if (studentsResult.error || subjectsResult.error || attemptsResult.error) throw new Error("Gagal mengambil ranking per mapel");
+  const students = new Map((studentsResult.data ?? []).map((student) => [student.id, student.name]));
+  return (subjectsResult.data ?? []).map((subject) => {
+    const totals = new Map<string, number>();
+    for (const attempt of attemptsResult.data ?? []) {
+      if (attempt.subject_id !== subject.id || !students.has(attempt.student_id)) continue;
+      totals.set(attempt.student_id, (totals.get(attempt.student_id) ?? 0) + Number(attempt.score));
+    }
+    const top = [...totals].map(([student_id, total]) => ({
+      student_id, name: students.get(student_id) ?? "-", total: Number(total.toFixed(2)),
+    })).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "id")).slice(0, 5);
+    return { subject_id: subject.id, subject_name: subject.name, top };
+  });
 }

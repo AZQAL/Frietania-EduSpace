@@ -10,24 +10,24 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Subject, Tryout } from "@/lib/types";
 import { createTryoutSchema, updateTryoutSchema } from "@/lib/validators/tryout";
-
-type Values = { title: string; subject_id: string; type: string; duration_minutes: number; is_published: boolean };
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; subjects: Subject[]; initial?: Tryout };
-const emptyValues: Values = { title: "", subject_id: "", type: "latihan", duration_minutes: 60, is_published: false };
-
-export function TryoutFormDialog({ open, onOpenChange, subjects, initial }: Props) {
-  const resetKey = JSON.stringify([open, initial?.id, initial?.title, initial?.subject_id, initial?.type, initial?.duration_minutes, initial?.is_published]);
-  const initialValues: Values = initial ? { title: initial.title, subject_id: initial.subject_id, type: initial.type, duration_minutes: initial.duration_minutes, is_published: initial.is_published } : emptyValues;
+import { TryoutClassField } from "@/components/guru/TryoutClassField";
+import { createMasterClass } from "@/app/guru/master-kelas/actions";
+type Values = { title: string; subject_id: string; class: string; type: string; duration_minutes: number; is_published: boolean };
+type Props = { open: boolean; onOpenChange: (open: boolean) => void; subjects: Subject[]; availableClasses: string[]; initial?: Tryout };
+const emptyValues: Values = { title: "", subject_id: "", class: "", type: "latihan", duration_minutes: 60, is_published: false };
+export function TryoutFormDialog({ open, onOpenChange, subjects, availableClasses, initial }: Props) {
+  const resetKey = JSON.stringify([open, initial?.id, initial?.title, initial?.subject_id, initial?.class, initial?.type, initial?.duration_minutes, initial?.is_published]);
+  const initialValues: Values = initial ? { title: initial.title, subject_id: initial.subject_id, class: initial.class ?? "", type: initial.type, duration_minutes: initial.duration_minutes, is_published: initial.is_published } : emptyValues;
   const [previousKey, setPreviousKey] = useState(resetKey);
   const [values, setValues] = useState<Values>(emptyValues);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [classes, setClasses] = useState(availableClasses);
   if (resetKey !== previousKey) {
     setPreviousKey(resetKey);
     setValues(initialValues);
     setErrors({});
   }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = initial ? updateTryoutSchema.safeParse({ ...values, id: initial.id }) : createTryoutSchema.safeParse(values);
@@ -48,11 +48,8 @@ export function TryoutFormDialog({ open, onOpenChange, subjects, initial }: Prop
       if (!result.success) throw new Error(result.error);
       toast.success(initial ? "Try Out berhasil diperbarui" : "Try Out berhasil ditambahkan");
       onOpenChange(false);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Gagal menyimpan Try Out.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Gagal menyimpan Try Out."); }
+    finally { setIsSubmitting(false); }
   }
 
   return (
@@ -70,6 +67,9 @@ export function TryoutFormDialog({ open, onOpenChange, subjects, initial }: Prop
               <SelectContent>{subjects.map((subject) => <SelectItem key={subject.id} value={subject.id}>{subject.name}</SelectItem>)}</SelectContent>
             </Select>
             {errors.subject_id && <p className="text-sm text-destructive">{errors.subject_id}</p>}</div>
+          <TryoutClassField value={values.class} classes={classes}
+            onCreate={async (name) => { const result = await createMasterClass(name); if (!result.success) throw new Error(result.error); setClasses((current) => [...new Set([...current, name])].sort()); }}
+            onChange={(className) => setValues({ ...values, class: className })} error={errors.class} />
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2"><Label htmlFor="tryout-type">Tipe</Label>
               <Select value={values.type} onValueChange={(type) => setValues({ ...values, type: type ?? "" })}>

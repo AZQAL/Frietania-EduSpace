@@ -43,6 +43,7 @@ function formValues(formData: FormData) {
   return {
     title: formData.get("title"),
     subject_id: formData.get("subject_id"),
+    class: (formData.get("class") as string | null)?.trim() || null,
     type: formData.get("type"),
     duration_minutes: typeof duration === "string" && duration.trim() ? Number(duration) : Number.NaN,
     is_published: published === null || published === "false"

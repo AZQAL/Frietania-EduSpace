@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { StudentManager } from "@/components/guru/StudentManager";
-import { listClasses, listStudents } from "@/lib/queries/students";
+import { listStudents } from "@/lib/queries/students";
+import { listClasses } from "@/lib/queries/classes";
 import {
   createStudentAction,
   deleteStudentAction,
@@ -24,7 +25,7 @@ async function StudentClassContent({ searchParams }: PageProps) {
   const pageSize = PAGE_SIZES.find((size) => String(size) === params.pageSize) ?? 10;
   const [{ data: initialStudents, total }, classes] = await Promise.all([
     listStudents({ search, classFilter, page, pageSize }),
-    listClasses(),
+    listClasses(true).then((items) => items.map((item) => item.name)),
   ]);
   const lastPage = Math.max(1, Math.ceil(total / pageSize));
   const currentPage = Math.min(page, lastPage);

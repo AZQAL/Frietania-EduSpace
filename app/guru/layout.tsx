@@ -6,6 +6,7 @@ import {
   History,
   LayoutDashboard,
   MessageSquare,
+  School,
   Trophy,
   Users,
 } from "lucide-react";
@@ -54,9 +55,14 @@ const panduan = {
   label: "Panduan",
   icon: <CircleHelp aria-hidden="true" />,
 };
+const masterKelas = {
+  href: "/guru/master-kelas",
+  label: "Master Kelas",
+  icon: <School aria-hidden="true" />,
+};
 
-const primary = [dashboard, kelas, tryout, ranking, bankSoal, pembahasan, riwayat, panduan];
-const more = [bankSoal, pembahasan, riwayat, panduan];
+const primary = [dashboard, kelas, masterKelas, tryout, ranking, bankSoal, pembahasan, riwayat, panduan];
+const more = [bankSoal, pembahasan, riwayat, masterKelas, panduan];
 
 async function GuruLayoutContent({
   children,
