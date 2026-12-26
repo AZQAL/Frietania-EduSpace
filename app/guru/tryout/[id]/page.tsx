@@ -42,7 +42,7 @@ async function TryoutDetail({ params }: PageProps) {
       <div className="space-y-4">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <h2 className="text-lg font-semibold">Daftar Soal ({questions.length})</h2>
-          <AssignQuestionsTrigger tryoutId={id} bankQuestions={bankQuestions} assignedIds={assignedIds} />
+          <AssignQuestionsTrigger tryoutId={id} subjectId={tryout.subject_id} bankQuestions={bankQuestions} assignedIds={assignedIds} />
         </div>
         <TryoutQuestionList tryoutId={id} questions={questions} />
       </div>

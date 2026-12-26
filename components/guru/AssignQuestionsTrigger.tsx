@@ -2,17 +2,25 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { AssignQuestionsDialog } from "@/components/guru/assign-questions-dialog";
+import { AssignQuestionDialog } from "@/components/guru/AssignQuestionDialog";
+import { assignQuestionsAction } from "@/app/guru/tryout/actions";
 import type { Question } from "@/lib/types";
 
-type Props = { tryoutId: string; bankQuestions: Question[]; assignedIds: string[] };
+type Props = { tryoutId: string; bankQuestions: Question[]; assignedIds: string[]; subjectId: string };
 
 export function AssignQuestionsTrigger(props: Props) {
   const [open, setOpen] = useState(false);
+  async function assign(questionIds: string[], orderNoMap: Record<string, number>) {
+    const orderedIds = [...questionIds].sort((a, b) => orderNoMap[a] - orderNoMap[b]);
+    const result = await assignQuestionsAction(props.tryoutId, orderedIds);
+    if (!result.success) throw new Error(result.error);
+  }
   return (
     <>
       <Button onClick={() => setOpen(true)}>Assign Soal</Button>
-      <AssignQuestionsDialog {...props} open={open} onOpenChange={setOpen} />
+      <AssignQuestionDialog open={open} onOpenChange={setOpen}
+        tryout={{ id: props.tryoutId, subject_id: props.subjectId }}
+        existingQuestionIds={props.assignedIds} bankQuestions={props.bankQuestions} onAssign={assign} />
     </>
   );
 }
