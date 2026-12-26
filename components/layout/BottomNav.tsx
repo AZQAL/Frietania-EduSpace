@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, MoreHorizontal } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { TeacherLogoutAction } from "@/components/layout/TeacherLogoutAction";
@@ -27,10 +27,10 @@ export function BottomNav({
 }: BottomNavProps) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
-  const mapelItem: NavItem = { href: "/guru/mapel", label: "Mapel", icon: <BookOpen aria-hidden="true" /> };
-  const sheetItems = moreItems?.some((item) => item.href === "/guru/mapel") ? moreItems : [...(moreItems ?? []), mapelItem];
+  const visibleItems = items.slice(0, 4);
+  const visibleHrefs = new Set(visibleItems.map((item) => item.href));
+  const sheetItems = (moreItems ?? []).filter((item) => !visibleHrefs.has(item.href));
   const hasMore = Boolean(sheetItems.length);
-  const visibleItems = items.slice(0, hasMore ? 4 : 5);
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
   const moreIsActive = sheetItems.some((item) => isActive(item.href));

@@ -67,7 +67,7 @@ const mapel = {
   icon: <BookOpen aria-hidden="true" />,
 };
 const primary = [dashboard, kelas, tryout, ranking, bankSoal, pembahasan, riwayat, masterKelas, mapel, panduan];
-const more = [ranking, pembahasan, riwayat, mapel, masterKelas, panduan];
+const more = [bankSoal, pembahasan, riwayat, mapel, masterKelas, panduan];
 async function GuruLayoutContent({
   children,
 }: {
