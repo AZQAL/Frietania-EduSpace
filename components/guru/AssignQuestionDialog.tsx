@@ -25,8 +25,7 @@ export function AssignQuestionDialog({ open, onOpenChange, tryout, existingQuest
   const filterValue = { search, type, difficulty };
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
-  const existing = new Set(existingQuestionIds);
-  const available = bankQuestions.filter((question) => question.subject_id === tryout.subject_id && !existing.has(question.id));
+  const available = bankQuestions.filter((question) => question.subject_id === tryout.subject_id);
   const filtered = available.filter((question) =>
     question.question_text.toLowerCase().includes(search.trim().toLowerCase()) &&
     (type === "all" || question.question_type === type) &&
@@ -62,13 +61,14 @@ export function AssignQuestionDialog({ open, onOpenChange, tryout, existingQuest
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-slate-600">{selectedIds.length} soal dipilih dari {filtered.length}</p>
           <div className="flex gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={!filtered.length}
-              onClick={() => setSelectedIds(filtered.map(({ id }) => id))}>Pilih Semua</Button>
+            <Button type="button" variant="outline" size="sm" disabled={!filtered.some(({ id }) => !existingQuestionIds.includes(id))}
+              onClick={() => setSelectedIds(filtered.filter(({ id }) => !existingQuestionIds.includes(id)).map(({ id }) => id))}>Pilih Semua</Button>
             <Button type="button" variant="ghost" size="sm" disabled={!selectedIds.length}
               onClick={() => setSelectedIds([])}>Kosongkan</Button>
           </div>
         </div>
-        <AssignQuestionList questions={filtered} selectedIds={selectedIds} onToggle={toggle} />
+        <AssignQuestionList questions={filtered} selectedIds={selectedIds}
+          existingQuestionIds={existingQuestionIds} onToggle={toggle} loading={loading} />
         <DialogFooter>
           <Button type="button" variant="outline" disabled={loading} onClick={() => reset(false)}>Batal</Button>
           <Button type="button" disabled={loading || !selectedIds.length} onClick={submit}>
