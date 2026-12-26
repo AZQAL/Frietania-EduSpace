@@ -3,7 +3,6 @@
   "short_name": "EduSpace",
   "description": "Platform TKA untuk siswa dan guru",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",
   "theme_color": "#023E8A",
