@@ -2,6 +2,8 @@ import { Badge } from "@/components/ui/badge";
 import { TableCell, TableRow } from "@/components/ui/table";
 import type { HistoryAttemptRow } from "@/lib/queries/history";
 import { getKategoriTka } from "@/lib/utils";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 function formatDate(value: string | null) {
   if (!value) return "Belum Selesai";
@@ -28,6 +30,7 @@ export function HistoryRow({ row }: { row: HistoryAttemptRow }) {
       <TableCell className="tabular-nums">{row.correct_count}/{row.total_count}</TableCell>
       <TableCell>{formatDate(row.started_at)}</TableCell>
       <TableCell>{formatDate(row.finished_at)}</TableCell>
+      <TableCell><Button size="sm" variant="outline" render={<Link href={`/guru/riwayat/${row.id}`} />}>Lihat Detail</Button></TableCell>
     </TableRow>
   );
 }
