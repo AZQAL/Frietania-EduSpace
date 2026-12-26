@@ -19,7 +19,8 @@ async function SubjectGrid() {
   if (!subjectIds.length) return <p className="text-sm text-slate-600">Belum ada mapel aktif.</p>;
 
   const { data: tryoutRows, error: tryoutError } = await client.from("tryouts")
-    .select("*").eq("is_published", true).in("subject_id", subjectIds);
+    .select("*").eq("is_published", true).in("subject_id", subjectIds)
+    .or(`class.eq.${session.class},class.is.null`);
   if (tryoutError) throw tryoutError;
   const tryouts = (tryoutRows ?? []) as Tryout[];
   const attempts = await getStudentAttemptsForTryouts(

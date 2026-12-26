@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { AssignQuestionsTrigger } from "@/components/guru/AssignQuestionsTrigger";
+import { TryoutPublishToggle } from "@/components/guru/TryoutPublishToggle";
 import { TryoutQuestionList } from "@/components/guru/tryout-question-list";
 import { TryoutFormTrigger } from "@/components/guru/TryoutFormTrigger";
 import { listQuestionsBySubject } from "@/lib/queries/questions";
@@ -31,12 +32,14 @@ async function TryoutDetail({ params }: PageProps) {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div><p className="text-sm text-slate-500">{subjectName}</p>
             <h1 className="text-2xl font-semibold text-primary">{tryout.title}</h1></div>
-          <TryoutFormTrigger subjects={subjects} initial={tryout} />
+          <div className="flex gap-2"><TryoutFormTrigger subjects={subjects} initial={tryout} />
+            <TryoutPublishToggle id={tryout.id} title={tryout.title} published={tryout.is_published} /></div>
         </div>
         <div className="flex flex-wrap gap-2 text-sm text-slate-600">
           <span className="rounded-full bg-slate-100 px-3 py-1 capitalize">{tryout.type}</span>
           <span className="rounded-full bg-slate-100 px-3 py-1">{tryout.duration_minutes > 0 ? `${tryout.duration_minutes} menit` : "Tanpa batas waktu"}</span>
           <span className="rounded-full bg-slate-100 px-3 py-1">{tryout.is_published ? "Published" : "Draft"}</span>
+          <span className="rounded-full bg-slate-100 px-3 py-1">Kelas {tryout.class || "Semua"}</span>
         </div>
       </header>
       <div className="space-y-4">

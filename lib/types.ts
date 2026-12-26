@@ -1,6 +1,3 @@
-// lib/types.ts
-// Kontrak tipe bersama — Frietania EduSpace (Revisi Fase 3)
-
 export type Difficulty = "easy" | "medium" | "hard";
 // Sesuaikan dengan constraint DB: gunakan "latihan" | "ulangan" | "ujian"
 export type TryoutType = "latihan" | "ulangan" | "ujian";
@@ -57,6 +54,7 @@ export interface Tryout {
   id: string;
   title: string;
   subject_id: string;
+  class?: string | null;
   type: TryoutType | string;
   duration_minutes: number;
   is_published: boolean;

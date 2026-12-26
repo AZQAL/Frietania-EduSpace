@@ -2,10 +2,11 @@ import "server-only";
 import type { Question, Subject, Tryout, TryoutType } from "@/lib/types";
 import { createSupabaseServerClient, throwSupabaseError } from "./students-server";
 
-export type TryoutInput = Pick<Tryout, "title" | "subject_id" | "type" | "duration_minutes" | "is_published">;
+export type TryoutInput = Pick<Tryout, "title" | "subject_id" | "type" | "duration_minutes" | "is_published" | "class">;
 export type TryoutListItem = Tryout & { subject: Pick<Subject, "name"> | null };
 export type TryoutFilters = {
   subject_id?: string;
+  class?: string;
   type?: TryoutType;
   is_published?: boolean;
 };
@@ -14,6 +15,7 @@ export async function listTryouts(filters: TryoutFilters = {}): Promise<TryoutLi
   const supabase = await createSupabaseServerClient();
   let query = supabase.from("tryouts").select("*, subject:subjects(name)");
   if (filters.subject_id) query = query.eq("subject_id", filters.subject_id);
+  if (filters.class) query = query.eq("class", filters.class);
   if (filters.type) query = query.eq("type", filters.type);
   if (filters.is_published !== undefined) query = query.eq("is_published", filters.is_published);
   const { data, error } = await query.order("created_at", { ascending: false });
@@ -21,14 +23,12 @@ export async function listTryouts(filters: TryoutFilters = {}): Promise<TryoutLi
   if (!data) throw new Error("Daftar try out tidak ditemukan setelah dimuat");
   return data as TryoutListItem[];
 }
-
 export async function getTryoutById(id: string): Promise<Tryout | null> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.from("tryouts").select("*").eq("id", id).maybeSingle();
   if (error) throwSupabaseError(error);
   return data as Tryout | null;
 }
-
 export async function createTryout(input: TryoutInput): Promise<Tryout> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.from("tryouts").insert(input).select().single();
@@ -36,7 +36,6 @@ export async function createTryout(input: TryoutInput): Promise<Tryout> {
   if (!data) throw new Error("Try out baru tidak ditemukan setelah dibuat");
   return data as Tryout;
 }
-
 export async function updateTryout(id: string, input: Partial<TryoutInput>): Promise<Tryout> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.from("tryouts").update(input).eq("id", id).select().single();
@@ -44,7 +43,6 @@ export async function updateTryout(id: string, input: Partial<TryoutInput>): Pro
   if (!data) throw new Error("Try out tidak ditemukan setelah diperbarui");
   return data as Tryout;
 }
-
 export async function deleteTryout(id: string): Promise<void> {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from("tryouts").delete().eq("id", id);

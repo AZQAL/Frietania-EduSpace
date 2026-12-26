@@ -5,6 +5,7 @@ export const tryoutTypeEnum = z.enum(["latihan", "ulangan", "ujian"]);
 export const createTryoutSchema = z.object({
   title: z.string().trim().min(3).max(200),
   subject_id: z.guid(),
+  class: z.string().trim().max(20).optional().nullable(),
   type: tryoutTypeEnum,
   duration_minutes: z.number().int().min(0).max(300),
   is_published: z.boolean().default(false),
