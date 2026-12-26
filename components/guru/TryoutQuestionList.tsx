@@ -36,7 +36,7 @@ export function TryoutQuestionList({ items, onRemove, loadingIds }: Props) {
             <li key={item.id} className="flex min-w-0 items-start gap-3 rounded-xl border bg-white p-4">
               <span className="pt-1 text-sm font-semibold text-[#023E8A]">{item.order_no}.</span>
               <div className="min-w-0 flex-1 space-y-2">
-                <p className="line-clamp-2 text-sm break-words">{preview(item.question_text)}</p>
+                <p className="line-clamp-2 text-sm wrap-break-word">{preview(item.question_text)}</p>
                 <div className="flex flex-wrap gap-1.5">
                   <Badge variant="secondary">{item.question_type.replaceAll("_", " ")}</Badge>
                   {item.difficulty_label
