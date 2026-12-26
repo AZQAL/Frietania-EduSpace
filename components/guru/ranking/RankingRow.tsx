@@ -27,6 +27,7 @@ export function RankingRow({ row, rank }: { row: RankingStudentRow; rank: number
       <TableCell>{row.subject_name}</TableCell>
       <TableCell><Badge aria-label={`Skor ${row.score.toFixed(2)} dari 100`} className="bg-[#023E8A]/10 text-[#023E8A]">{row.score.toFixed(2)}</Badge></TableCell>
       <TableCell className="tabular-nums">{row.correct_count}/{row.total_count}</TableCell>
+      <TableCell className="tabular-nums">{row.attempt_count}</TableCell>
       <TableCell>{formatFinishedAt(row.finished_at)}</TableCell>
     </TableRow>
   );

@@ -50,28 +50,28 @@ export function RankingTable(props: RankingTableProps) {
     <Card className="min-w-0 border-0 bg-white shadow-sm ring-1 ring-slate-200">
       <CardHeader>
         <CardTitle className="text-xl text-[#0F172A]">Ranking Siswa</CardTitle>
-        <CardDescription>Urutan nilai berdasarkan skor dan waktu penyelesaian.</CardDescription>
+        <CardDescription>Urutan berdasarkan rata-rata nilai dan jumlah TKA selesai.</CardDescription>
       </CardHeader>
       <CardContent className="min-w-0 space-y-5">
         <RankingFilters {...props} onChange={updateUrl} onReset={resetFilters} />
         <div className="overflow-x-auto rounded-lg border">
-          <Table className="min-w-[980px]">
+          <Table className="min-w-[1120px]">
             <TableHeader className="bg-slate-50">
               <TableRow>
-                {["#", "Nama Siswa", "Kelas", "Try Out", "Mapel", "Skor", "Benar/Total", "Selesai Pada"].map((label) => (
+                {["#", "Nama Siswa", "Kelas", "Try Out", "Mapel", "Rata-rata", "Benar/Total", "TKA Selesai", "Selesai Pada"].map((label) => (
                   <TableHead key={label}>{label}</TableHead>
                 ))}
               </TableRow>
             </TableHeader>
             <TableBody>
               {props.isLoading ? Array.from({ length: 5 }, (_, index) => (
-                <TableRow key={index}>{Array.from({ length: 8 }, (_, cell) => (
+                <TableRow key={index}>{Array.from({ length: 9 }, (_, cell) => (
                   <td className="p-3" key={cell}><Skeleton className="h-4 w-20" /></td>
                 ))}</TableRow>
               )) : props.rows.length ? props.rows.map((row, index) => (
                 <RankingRow key={row.id} row={row} rank={(props.page - 1) * props.pageSize + index + 1} />
               )) : (
-                <TableRow><td className="p-8 text-center text-sm text-slate-500" colSpan={8}>Belum ada data ranking</td></TableRow>
+                <TableRow><td className="p-8 text-center text-sm text-slate-500" colSpan={9}>Belum ada data ranking</td></TableRow>
               )}
             </TableBody>
           </Table>
