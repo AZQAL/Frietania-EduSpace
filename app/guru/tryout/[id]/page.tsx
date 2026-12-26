@@ -9,7 +9,7 @@ import { listQuestionsBySubject } from "@/lib/queries/questions";
 import { listSubjects } from "@/lib/queries/subjects";
 import { getTryoutById, getTryoutQuestions } from "@/lib/queries/tryouts";
 import { z } from "zod";
-import { listAvailableClasses } from "@/lib/queries/tryout-classes";
+import { listClasses } from "@/lib/queries/classes";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -21,9 +21,10 @@ async function TryoutDetail({ params }: PageProps) {
   const id = parsedId.data;
   const tryout = await getTryoutById(id);
   if (!tryout) notFound();
-  const [questions, bankQuestions, subjects, availableClasses] = await Promise.all([
-    getTryoutQuestions(id), listQuestionsBySubject(tryout.subject_id), listSubjects(), listAvailableClasses(),
+  const [questions, bankQuestions, subjects, classRows] = await Promise.all([
+    getTryoutQuestions(id), listQuestionsBySubject(tryout.subject_id), listSubjects(), listClasses(true),
   ]);
+  const availableClasses = classRows.map((item) => item.name);
   const assignedIds = questions.map(({ id: questionId }) => questionId);
   const subjectName = subjects.find(({ id: subjectId }) => subjectId === tryout.subject_id)?.name ?? "Mapel tidak aktif";
 

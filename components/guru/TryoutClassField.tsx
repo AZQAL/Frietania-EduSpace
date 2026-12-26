@@ -5,9 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-type Props = { value: string; classes: string[]; onChange: (value: string) => void; error?: string };
+type Props = { value: string; classes: string[]; onChange: (value: string) => void; onCreate: (name: string) => Promise<void>; error?: string };
 
-export function TryoutClassField({ value, classes, onChange, error }: Props) {
+export function TryoutClassField({ value, classes, onChange, onCreate, error }: Props) {
   const [adding, setAdding] = useState(false);
   const [custom, setCustom] = useState("");
   const options = [...new Set([...classes, ...(value ? [value] : [])])].filter(Boolean).sort();
@@ -19,7 +19,7 @@ export function TryoutClassField({ value, classes, onChange, error }: Props) {
           <Input aria-label="Kelas baru" placeholder="Contoh: 8" value={custom}
             onChange={(event) => setCustom(event.target.value)} />
           <button type="button" className="h-10 rounded-lg border px-3 text-sm"
-            onClick={() => { const next = custom.trim(); if (next) { onChange(next); setAdding(false); setCustom(""); } }}>Simpan</button>
+            onClick={async () => { const next = custom.trim(); if (next) { await onCreate(next); onChange(next); setAdding(false); setCustom(""); } }}>Simpan</button>
         </div>
       ) : (
         <Select value={value || "all"} onValueChange={(next) => {

@@ -1,93 +1,49 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { RankingTable } from "@/components/guru/RankingTable";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { listClasses } from "@/lib/queries/students";
-import { getRankingStudents } from "@/lib/queries/ranking";
+import { RankingBySubject } from "@/components/guru/ranking/RankingBySubject";
+import { RankingByClass } from "@/components/guru/ranking/RankingByClass";
+import { RankingTotalBySubject } from "@/components/guru/ranking/RankingTotalBySubject";
+import { listClasses } from "@/lib/queries/classes";
 import { listSubjects } from "@/lib/queries/subjects";
-import { listTryouts } from "@/lib/queries/tryouts";
+import { getRankingBySubject, getRankingByClass, getRankingTotalBySubject } from "@/lib/queries/ranking";
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-type RankingPageProps = { searchParams: SearchParams };
-
-function param(params: Record<string, string | string[] | undefined>, key: string) {
-  const value = params[key];
-  return Array.isArray(value) ? value[0] : value;
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+function value(params: Record<string, string | string[] | undefined>, key: string) {
+  const result = params[key]; return Array.isArray(result) ? result[0] : result;
 }
-
-async function RankingContent({ searchParams }: RankingPageProps) {
+async function RankingContent({ searchParams }: Props) {
   await connection();
   const params = await searchParams;
-  const classFilter = param(params, "class") || undefined;
-  const search = param(params, "search");
-  const pageValue = Number(param(params, "page") ?? "1");
-  const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? pageValue : 1;
-  const subjectValue = param(params, "subject");
-  const tryoutValue = param(params, "tryout");
-  const subjectId = subjectValue && subjectValue !== "all" ? subjectValue : undefined;
-  const tryoutId = tryoutValue && tryoutValue !== "all" ? tryoutValue : undefined;
-
-  let loaded: {
-    ranking: Awaited<ReturnType<typeof getRankingStudents>>;
-    classes: string[];
-    subjects: Awaited<ReturnType<typeof listSubjects>>;
-    tryouts: Awaited<ReturnType<typeof listTryouts>>;
-  } | null = null;
-  let errorMessage: string | null = null;
-  try {
-    const [ranking, classes, subjects, tryouts] = await Promise.all([
-      getRankingStudents({ classFilter, search, page, pageSize: 10, subjectId, tryoutId }),
-      listClasses(),
-      listSubjects(),
-      listTryouts(),
-    ]);
-    loaded = { ranking, classes, subjects, tryouts };
-  } catch (error) {
-    errorMessage = error instanceof Error ? error.message : "Kesalahan tidak diketahui";
-    console.error("Gagal memuat halaman ranking siswa:", error);
-  }
-  if (errorMessage) return (
-    <Card role="alert" className="border-0 bg-white shadow-sm ring-1 ring-slate-200">
-      <CardContent className="p-6 text-sm text-red-700">Gagal memuat ranking siswa: {errorMessage}</CardContent>
-    </Card>
-  );
-  if (!loaded) throw new Error("Data ranking tidak tersedia setelah proses muat");
-  const { ranking, classes, subjects, tryouts } = loaded;
+  const tab = value(params, "tab") ?? "subject";
+  const [subjects, classRows] = await Promise.all([listSubjects(), listClasses(true)]);
+  const classes = classRows.map((item) => item.name);
+  const subjectId = value(params, "subject") ?? subjects[0]?.id ?? "";
+  const studentClass = value(params, "class") ?? classes[0] ?? "";
+  const [subjectRows, classData, totalRows] = await Promise.all([
+    subjectId ? getRankingBySubject(subjectId, studentClass || undefined) : Promise.resolve([]),
+    studentClass ? getRankingByClass(studentClass) : Promise.resolve({ subjects: [], rows: [] }),
+    studentClass ? getRankingTotalBySubject(studentClass) : Promise.resolve([]),
+  ]);
   return (
-    <RankingTable
-      {...ranking}
-      classFilter={classFilter ?? "all"}
-      search={search}
-      subjectId={subjectId}
-      tryoutId={tryoutId}
-      classes={classes}
-      subjects={subjects.map(({ id, name }) => ({ id, name }))}
-      tryouts={tryouts.map(({ id, title }) => ({ id, title }))}
-    />
-  );
-}
-
-function RankingTableSkeleton() {
-  return (
-    <Card className="min-w-0 border-0 bg-white shadow-sm ring-1 ring-slate-200">
-      <CardHeader><Skeleton className="h-6 w-48" /><Skeleton className="h-4 w-72" /></CardHeader>
-      <CardContent className="space-y-5">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="h-11 w-full" />)}
-        </div>
-        <Skeleton className="h-72 w-full" />
-      </CardContent>
-    </Card>
-  );
-}
-
-export default function RankingPage({ searchParams }: RankingPageProps) {
-  return (
-    <section className="mx-auto w-full max-w-7xl min-w-0">
-      <Suspense fallback={<RankingTableSkeleton />}>
-        <RankingContent searchParams={searchParams} />
-      </Suspense>
+    <section className="mx-auto w-full max-w-7xl space-y-5">
+      <h1 className="text-2xl font-semibold text-[#023E8A]">Ranking Siswa</h1>
+      <Tabs defaultValue={["subject", "class", "total"].includes(tab) ? tab : "subject"} className="w-full">
+        <TabsList variant="line" className="h-12 w-full justify-start overflow-x-auto rounded-none border-b">
+          <TabsTrigger value="subject" className="min-h-11 text-[#023E8A] after:bg-[#00B4D8]">Per Mapel</TabsTrigger>
+          <TabsTrigger value="class" className="min-h-11 text-[#023E8A] after:bg-[#00B4D8]">Per Kelas</TabsTrigger>
+          <TabsTrigger value="total" className="min-h-11 text-[#023E8A] after:bg-[#00B4D8]">Total Per Mapel</TabsTrigger>
+        </TabsList>
+        <TabsContent value="subject" className="pt-4"><RankingBySubject subjects={subjects} classes={classes} subjectId={subjectId} studentClass={studentClass} rows={subjectRows} /></TabsContent>
+        <TabsContent value="class" className="pt-4"><RankingByClass subjects={classData.subjects} classes={classes} studentClass={studentClass} rows={classData.rows} /></TabsContent>
+        <TabsContent value="total" className="pt-4"><RankingTotalBySubject classes={classes} studentClass={studentClass} rows={totalRows} /></TabsContent>
+      </Tabs>
     </section>
   );
+}
+export default function RankingPage(props: Props) {
+  return <Suspense fallback={<div className="space-y-3"><Skeleton className="h-12 w-full" /><Skeleton className="h-72 w-full" /></div>}>
+    <RankingContent searchParams={props.searchParams} />
+  </Suspense>;
 }

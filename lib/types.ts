@@ -1,13 +1,10 @@
 export type Difficulty = "easy" | "medium" | "hard";
-// Sesuaikan dengan constraint DB: gunakan "latihan" | "ulangan" | "ujian"
 export type TryoutType = "latihan" | "ulangan" | "ujian";
-// Sesuaikan dengan constraint DB: "in_progress" | "completed"
 export type AttemptStatus = "in_progress" | "completed";
 
 export type QuestionType =
   | "single_choice" | "multiple_choice" | "true_false" | "matching" | "essay";
 export type QuestionAnswerValue = string[] | Record<string, string> | null;
-
 export interface Teacher {
   id: string;
   email: string;
@@ -22,11 +19,17 @@ export interface Student {
   created_at: string;
   updated_at: string;
 }
-
 export interface Subject {
   id: string;
   name: string;
   code: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Class {
+  id: string;
+  name: string;
   is_active: boolean;
   created_at: string;
 }
@@ -84,8 +87,6 @@ export interface AttemptAnswer {
   is_correct: boolean | null;
   answered_at: string | null;
 }
-
-// (Opsional, untuk Fase 3 impor DOCX)
 export interface DocxImportError {
   nomor: number;
   message: string;

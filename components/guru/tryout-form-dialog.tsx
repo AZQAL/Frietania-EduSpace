@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { Subject, Tryout } from "@/lib/types";
 import { createTryoutSchema, updateTryoutSchema } from "@/lib/validators/tryout";
 import { TryoutClassField } from "@/components/guru/TryoutClassField";
+import { createMasterClass } from "@/app/guru/master-kelas/actions";
 type Values = { title: string; subject_id: string; class: string; type: string; duration_minutes: number; is_published: boolean };
 type Props = { open: boolean; onOpenChange: (open: boolean) => void; subjects: Subject[]; availableClasses: string[]; initial?: Tryout };
 const emptyValues: Values = { title: "", subject_id: "", class: "", type: "latihan", duration_minutes: 60, is_published: false };
@@ -21,6 +22,7 @@ export function TryoutFormDialog({ open, onOpenChange, subjects, availableClasse
   const [values, setValues] = useState<Values>(emptyValues);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [classes, setClasses] = useState(availableClasses);
   if (resetKey !== previousKey) {
     setPreviousKey(resetKey);
     setValues(initialValues);
@@ -65,7 +67,8 @@ export function TryoutFormDialog({ open, onOpenChange, subjects, availableClasse
               <SelectContent>{subjects.map((subject) => <SelectItem key={subject.id} value={subject.id}>{subject.name}</SelectItem>)}</SelectContent>
             </Select>
             {errors.subject_id && <p className="text-sm text-destructive">{errors.subject_id}</p>}</div>
-          <TryoutClassField value={values.class} classes={availableClasses}
+          <TryoutClassField value={values.class} classes={classes}
+            onCreate={async (name) => { const result = await createMasterClass(name); if (!result.success) throw new Error(result.error); setClasses((current) => [...new Set([...current, name])].sort()); }}
             onChange={(className) => setValues({ ...values, class: className })} error={errors.class} />
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2"><Label htmlFor="tryout-type">Tipe</Label>

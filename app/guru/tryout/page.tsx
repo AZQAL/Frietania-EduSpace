@@ -4,7 +4,7 @@ import { TryoutFormTrigger } from "@/components/guru/TryoutFormTrigger";
 import { TryoutTable } from "@/components/guru/tryout-table";
 import { listSubjects } from "@/lib/queries/subjects";
 import { listTryouts, type TryoutFilters } from "@/lib/queries/tryouts";
-import { listAvailableClasses } from "@/lib/queries/tryout-classes";
+import { listClasses } from "@/lib/queries/classes";
 import { tryoutTypeEnum } from "@/lib/validators/tryout";
 import { z } from "zod";
 
@@ -28,9 +28,10 @@ async function TryoutContent({ searchParams }: PageProps) {
   if (values.class) filters.class = values.class;
   if (values.publish === "published") filters.is_published = true;
   if (values.publish === "draft") filters.is_published = false;
-  const [tryouts, subjects, availableClasses] = await Promise.all([
-    listTryouts(filters), listSubjects(), listAvailableClasses(),
+  const [tryouts, subjects, classRows] = await Promise.all([
+    listTryouts(filters), listSubjects(), listClasses(true),
   ]);
+  const availableClasses = classRows.map((item) => item.name);
 
   return (
     <section className="mx-auto w-full max-w-7xl space-y-5">
