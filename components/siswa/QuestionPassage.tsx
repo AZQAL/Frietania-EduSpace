@@ -1,4 +1,4 @@
-import type * as React from "react";
+import { memo, type ReactNode } from "react";
 import {
   Card,
   CardContent,
@@ -9,10 +9,10 @@ import {
 type QuestionPassageProps = {
   passage: string | null;
   passageGroup?: string | null;
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
-export function QuestionPassage({
+export const QuestionPassage = memo(function QuestionPassage({
   passage,
   passageGroup,
   children,
@@ -36,4 +36,4 @@ export function QuestionPassage({
       {children}
     </div>
   );
-}
+});

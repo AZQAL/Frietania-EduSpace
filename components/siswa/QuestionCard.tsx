@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import type { Question, QuestionAnswerValue } from "@/lib/types";
 import { QuestionMultipleChoice } from "./QuestionMultipleChoice";
 import { QuestionPassage } from "./QuestionPassage";
@@ -51,7 +52,7 @@ function AnswerInput({ question, value, onChange, disabled }: QuestionCardProps)
   }
 }
 
-export function QuestionCard({ question, value, onChange, disabled = false }: QuestionCardProps) {
+export const QuestionCard = memo(function QuestionCard({ question, value, onChange, disabled = false }: QuestionCardProps) {
   return (
     <QuestionPassage passage={question.passage} passageGroup={question.passage_group}>
       <div className="space-y-4">
@@ -62,4 +63,4 @@ export function QuestionCard({ question, value, onChange, disabled = false }: Qu
       </div>
     </QuestionPassage>
   );
-}
+});

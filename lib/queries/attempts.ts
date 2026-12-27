@@ -67,16 +67,15 @@ export async function createAttempt(client: SupabaseClient, input: NewAttempt) {
 export async function saveAnswer(
   client: SupabaseClient, attemptId: string, questionId: string, selectedAnswer: QuestionAnswerValue,
 ) {
-  const { data, error } = await client.from("attempt_answers").upsert({
+  const { error } = await client.from("attempt_answers").upsert({
     attempt_id: attemptId,
     question_id: questionId,
     selected_answer: selectedAnswer,
     is_correct: null,
     answered_at: new Date().toISOString(),
-  }, { onConflict: "attempt_id,question_id" }).select("*").single();
+  }, { onConflict: "attempt_id,question_id" });
   if (error) throw error;
-  if (!data) throw new Error("Jawaban tidak ditemukan setelah disimpan");
-  return data as AttemptAnswer;
+  return { attempt_id: attemptId, question_id: questionId } as Pick<AttemptAnswer, "attempt_id" | "question_id">;
 }
 
 export async function finishAttempt(client: SupabaseClient, attemptId: string): Promise<Attempt> {

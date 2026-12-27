@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Question, QuestionAnswerValue, QuestionOption } from "@/lib/types";
 
@@ -13,7 +14,7 @@ type QuestionTrueFalseProps = {
   showQuestionText?: boolean;
 };
 
-export function QuestionTrueFalse({
+export const QuestionTrueFalse = memo(function QuestionTrueFalse({
   question,
   value,
   onChange,
@@ -77,4 +78,4 @@ export function QuestionTrueFalse({
       </CardContent>
     </Card>
   );
-}
+});

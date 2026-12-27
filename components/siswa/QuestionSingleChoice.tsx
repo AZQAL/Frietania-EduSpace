@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Question, QuestionAnswerValue, QuestionOption } from "@/lib/types";
 
@@ -11,7 +12,7 @@ type QuestionSingleChoiceProps = {
   showQuestionText?: boolean;
 };
 
-export function QuestionSingleChoice({
+export const QuestionSingleChoice = memo(function QuestionSingleChoice({
   question,
   value,
   onChange,
@@ -58,4 +59,4 @@ export function QuestionSingleChoice({
       </CardContent>
     </Card>
   );
-}
+});

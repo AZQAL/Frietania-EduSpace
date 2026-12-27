@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { QuestionCard } from "@/components/siswa/QuestionCard";
 import { QuestionProgress } from "@/components/siswa/QuestionProgress";
@@ -20,48 +20,64 @@ type RunnerProps = {
 };
 export function QuestionRunner({ attemptId, title, questions, initialAnswers, initialRemainingSeconds, recapHref }: RunnerProps) {
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, QuestionAnswerValue>>(() =>
-    Object.fromEntries(initialAnswers.map(({ question_id, selected_answer }) => [question_id, selected_answer])),
+  const initialMap = useRef(new Map(initialAnswers.map((answer) => [answer.question_id, answer.selected_answer])));
+  const [answeredIds, setAnsweredIds] = useState<Set<string>>(() => new Set(initialAnswers.filter((answer) => hasAnswer(answer.selected_answer)).map((answer) => answer.question_id)));
+  const [activeAnswer, setActiveAnswer] = useState<QuestionAnswerValue>(
+    initialAnswers.find((answer) => answer.question_id === questions[0]?.question.id)?.selected_answer ?? null,
   );
   const [saving, setSaving] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sequenceRef = useRef(0);
   const saveInFlight = useRef<Promise<unknown> | null>(null);
   const { pending, complete } = useAttemptCompletion(attemptId, saveInFlight, recapHref);
   const current = questions[index];
-  const selectedAnswer = answers[current.question.id] ?? null;
-  const answeredCount = questions.filter(({ question }) => hasAnswer(answers[question.id])).length;
-  const selectAnswer = async (answer: QuestionAnswerValue) => {
+  const answeredCount = answeredIds.size;
+  const selectAnswer = useCallback((answer: QuestionAnswerValue) => {
     const questionId = current.question.id;
-    const previousAnswer = answers[questionId];
-    setAnswers((previous) => ({ ...previous, [questionId]: answer }));
+    const previousAnswer = activeAnswer;
+    setActiveAnswer(answer);
+    initialMap.current.set(questionId, answer);
+    setAnsweredIds((previous) => {
+      const next = new Set(previous);
+      if (hasAnswer(answer)) next.add(questionId); else next.delete(questionId);
+      return next;
+    });
     setSaving(true);
-    const request = saveAnswer({ attemptId, questionId, selectedAnswer: answer });
-    saveInFlight.current = request;
-    try {
-      const result = await request;
-      if ("error" in result) throw new Error(result.error.message);
-    } catch (error) {
-      console.error("Could not save student answer:", error);
-      toast.error(error instanceof Error ? error.message : "Jawaban belum tersimpan.");
-      setAnswers((previous) => {
-        const next = { ...previous };
-        if (previousAnswer === undefined) delete next[questionId];
-        else next[questionId] = previousAnswer;
-        return next;
-      });
-    } finally {
-      if (saveInFlight.current === request) saveInFlight.current = null;
-      setSaving(false);
-    }
-  };
-  const timerSlot = initialRemainingSeconds === null ? null : (
-    <ExamTimer initialSeconds={initialRemainingSeconds} onExpire={complete} />
-  );
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    const sequence = ++sequenceRef.current;
+    debounceRef.current = setTimeout(async () => {
+      const request = saveAnswer({ attemptId, questionId, selectedAnswer: answer });
+      saveInFlight.current = request;
+      try {
+        const result = await request;
+        if ("error" in result) throw new Error(result.error.message);
+        if (sequence === sequenceRef.current) setSaving(false);
+      } catch (error) {
+        if (sequence !== sequenceRef.current) return;
+        console.error("Could not save student answer:", error);
+        toast.error(error instanceof Error ? error.message : "Jawaban belum tersimpan.");
+        setActiveAnswer(previousAnswer);
+        if (previousAnswer === null) initialMap.current.delete(questionId);
+        else initialMap.current.set(questionId, previousAnswer);
+        setSaving(false);
+      } finally {
+        if (saveInFlight.current === request) saveInFlight.current = null;
+      }
+    }, 250);
+  }, [activeAnswer, attemptId, current.question.id]);
+  useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
+  const navigate = useCallback((nextIndex: number) => {
+    setIndex(nextIndex);
+    setActiveAnswer(initialMap.current.get(questions[nextIndex]?.question.id) ?? null);
+  }, [questions]);
+  const timerSlot = initialRemainingSeconds === null ? null : <ExamTimer initialSeconds={initialRemainingSeconds} onExpire={complete} />;
   return (
     <div className="space-y-5">
       <h2 className="text-lg font-semibold text-[#023E8A]">{title}</h2>
       <QuestionProgress current={index + 1} total={questions.length} answeredCount={answeredCount} timerSlot={timerSlot} />
-      <QuestionCard question={current.question} value={selectedAnswer} onChange={selectAnswer} disabled={saving || pending} />
+      <p aria-live="polite" className="text-xs text-slate-500">{saving ? "Menyimpan..." : "Tersimpan"}</p>
+      <QuestionCard question={current.question} value={activeAnswer} onChange={selectAnswer} disabled={pending} />
       <QuestionControls
         index={index}
         total={questions.length}
@@ -70,15 +86,14 @@ export function QuestionRunner({ attemptId, title, questions, initialAnswers, in
         pending={pending}
         dialogOpen={dialogOpen}
         onOpenChange={setDialogOpen}
-        onPrevious={() => setIndex(index - 1)}
-        onNext={() => setIndex(index + 1)}
+        onPrevious={() => navigate(index - 1)}
+        onNext={() => navigate(index + 1)}
         onFinish={() => setDialogOpen(true)}
         onConfirm={complete}
       />
     </div>
   );
 }
-
 function hasAnswer(answer: QuestionAnswerValue | undefined) {
   if (Array.isArray(answer)) return answer.some((value) => value.trim());
   return answer !== null && answer !== undefined && Object.values(answer).some((value) => value.trim());
