@@ -8,6 +8,7 @@ import { ExamTimer } from "./ExamTimer";
 import { QuestionControls } from "./QuestionControls";
 import { saveAnswer } from "../../actions";
 import { useAttemptCompletion } from "./use-attempt-completion";
+import { ExamSecurityGuard } from "@/components/siswa/ExamSecurityGuard";
 type StudentQuestion = Pick<Question, "id" | "question_type" | "question_text" | "passage" | "passage_group" | "options">;
 type QuestionItem = { order_no: number; question: StudentQuestion };
 type RunnerProps = {
@@ -17,14 +18,14 @@ type RunnerProps = {
   initialAnswers: Pick<AttemptAnswer, "question_id" | "selected_answer">[];
   initialRemainingSeconds: number | null;
   recapHref?: string;
+  violationCount?: number;
+  isBlocked?: boolean;
 };
-export function QuestionRunner({ attemptId, title, questions, initialAnswers, initialRemainingSeconds, recapHref }: RunnerProps) {
+export function QuestionRunner({ attemptId, title, questions, initialAnswers, initialRemainingSeconds, recapHref, violationCount = 0, isBlocked = false }: RunnerProps) {
   const [index, setIndex] = useState(0);
   const initialMap = useRef(new Map(initialAnswers.map((answer) => [answer.question_id, answer.selected_answer])));
   const [answeredIds, setAnsweredIds] = useState<Set<string>>(() => new Set(initialAnswers.filter((answer) => hasAnswer(answer.selected_answer)).map((answer) => answer.question_id)));
-  const [activeAnswer, setActiveAnswer] = useState<QuestionAnswerValue>(
-    initialAnswers.find((answer) => answer.question_id === questions[0]?.question.id)?.selected_answer ?? null,
-  );
+  const [activeAnswer, setActiveAnswer] = useState<QuestionAnswerValue>(initialAnswers.find((answer) => answer.question_id === questions[0]?.question.id)?.selected_answer ?? null);
   const [saving, setSaving] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -74,6 +75,7 @@ export function QuestionRunner({ attemptId, title, questions, initialAnswers, in
   const timerSlot = initialRemainingSeconds === null ? null : <ExamTimer initialSeconds={initialRemainingSeconds} onExpire={complete} />;
   return (
     <div className="space-y-5">
+      <ExamSecurityGuard attemptId={attemptId} initialViolationCount={violationCount} initialBlocked={isBlocked} />
       <h2 className="text-lg font-semibold text-[#023E8A]">{title}</h2>
       <QuestionProgress current={index + 1} total={questions.length} answeredCount={answeredCount} timerSlot={timerSlot} />
       <p aria-live="polite" className="text-xs text-slate-500">{saving ? "Menyimpan..." : "Tersimpan"}</p>
@@ -94,7 +96,4 @@ export function QuestionRunner({ attemptId, title, questions, initialAnswers, in
     </div>
   );
 }
-function hasAnswer(answer: QuestionAnswerValue | undefined) {
-  if (Array.isArray(answer)) return answer.some((value) => value.trim());
-  return answer !== null && answer !== undefined && Object.values(answer).some((value) => value.trim());
-}
+function hasAnswer(answer: QuestionAnswerValue | undefined) { return Array.isArray(answer) ? answer.some((value) => value.trim()) : answer !== null && answer !== undefined && Object.values(answer).some((value) => value.trim()); }

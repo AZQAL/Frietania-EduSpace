@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Attempt, AttemptAnswer, Question, QuestionAnswerValue, Student, Subject, Tryout } from "@/lib/types";
 import { persistAttemptScore } from "./attempts-scoring";
 export { isAnswerCorrect } from "./attempts-scoring";
+export { recordViolation, blockAttempt, unblockAttempt, listBlockedAttempts } from "./attempt-security";
 
 type AttemptDetails = Attempt & { tryout: (Tryout & { subject: Subject }) | null; subject: Subject | null; student: Student | null };
 type TryoutQuestion = { order_no: number; question: Question };

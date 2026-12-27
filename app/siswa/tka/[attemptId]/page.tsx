@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireStudentSession } from "@/lib/auth/session";
 import {
@@ -24,6 +26,15 @@ async function AttemptContent({ params }: PageProps) {
     redirect(`/siswa/rekap/${attempt.id}`);
   }
   if (attempt.status !== "in_progress") redirect("/siswa/pilih-mapel");
+  if (attempt.is_blocked) return (
+    <main className="mx-auto max-w-lg py-8">
+      <section className="space-y-4 rounded-xl border bg-white p-6">
+        <h1 className="text-xl font-semibold text-[#023E8A]">Ujian Ditutup</h1>
+        <p className="text-sm text-slate-600">Ujian ditutup karena 3 pelanggaran. Hubungi guru.</p>
+        <Button render={<Link href="/siswa/pilih-mapel" />}>Kembali ke Pilih Mapel</Button>
+      </section>
+    </main>
+  );
 
   const [questions, answers] = await Promise.all([
     getTryoutQuestions(client, attempt.tryout_id),
@@ -55,6 +66,8 @@ async function AttemptContent({ params }: PageProps) {
       questions={safeQuestions}
       initialAnswers={safeAnswers}
       initialRemainingSeconds={remaining}
+      violationCount={attempt.violation_count ?? 0}
+      isBlocked={attempt.is_blocked ?? false}
     />
   );
 }

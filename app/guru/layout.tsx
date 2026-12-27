@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   School,
+  ShieldAlert,
   Trophy,
   Users,
 } from "lucide-react";
@@ -60,19 +61,22 @@ const masterKelas = {
   label: "Master Kelas",
   icon: <School aria-hidden="true" />,
 };
+const pengawasan = {
+  href: "/guru/pengawasan",
+  label: "Pengawasan",
+  icon: <ShieldAlert aria-hidden="true" />,
+};
 
 const mapel = {
   href: "/guru/mapel",
   label: "Mapel",
   icon: <BookOpen aria-hidden="true" />,
 };
-const primary = [dashboard, kelas, tryout, ranking, bankSoal, pembahasan, riwayat, masterKelas, mapel, panduan];
-const more = [bankSoal, pembahasan, riwayat, mapel, masterKelas, panduan];
+const primary = [dashboard, kelas, tryout, ranking, bankSoal, pembahasan, riwayat, masterKelas, mapel, pengawasan, panduan];
+const more = [bankSoal, pembahasan, riwayat, mapel, masterKelas, pengawasan, panduan];
 async function GuruLayoutContent({
   children,
-}: {
-  children: ReactNode;
-}) {
+}: { children: ReactNode }) {
   await connection();
   await requireTeacherSession();
   return (
@@ -88,11 +92,7 @@ async function GuruLayoutContent({
 export default function GuruLayout({ children }: { children: ReactNode }) {
   return (
     <Suspense
-      fallback={
-        <main className="min-h-screen flex-1 bg-[#F8FAFC] p-4 md:pl-64 md:p-6">
-          <p className="text-sm text-slate-500">Memuat sesi guru...</p>
-        </main>
-      }
+      fallback={<main className="min-h-screen flex-1 bg-[#F8FAFC] p-4 md:pl-64 md:p-6"><p className="text-sm text-slate-500">Memuat sesi guru...</p></main>}
     >
       <GuruLayoutContent>{children}</GuruLayoutContent>
     </Suspense>

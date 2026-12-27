@@ -1,7 +1,6 @@
 export type Difficulty = "easy" | "medium" | "hard";
 export type TryoutType = "latihan" | "ulangan" | "ujian";
 export type AttemptStatus = "in_progress" | "completed";
-
 export type QuestionType =
   | "single_choice" | "multiple_choice" | "true_false" | "matching" | "essay";
 export type QuestionAnswerValue = string[] | Record<string, string> | null;
@@ -77,6 +76,12 @@ export interface Attempt {
   score: number | null;
   correct_count: number;
   total_count: number;
+  violation_count: number;
+  is_blocked: boolean;
+  blocked_at: string | null;
+  blocked_reason: string | null;
+  unblocked_by: string | null;
+  unblocked_at: string | null;
 }
 
 export interface AttemptAnswer {
@@ -87,11 +92,7 @@ export interface AttemptAnswer {
   is_correct: boolean | null;
   answered_at: string | null;
 }
-export interface DocxImportError {
-  nomor: number;
-  message: string;
-}
-
+export interface DocxImportError { nomor: number; message: string; }
 export interface DocxImportResult {
   total_parsed: number;
   total_inserted: number;
