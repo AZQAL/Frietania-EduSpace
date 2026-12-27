@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Download, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FooterYear } from "@/components/footer-year";
 
 const steps = [
   "Unduh template DOCX.",
@@ -34,6 +35,18 @@ export default function PanduanImporPage() {
             <p className="rounded-md bg-red-50 p-2">Soal tanpa nomor — opsi A/B/C/D tidak lengkap — kunci tanpa heading.</p></CardContent></Card>
       </div>
       <div className="md:hidden"><Button nativeButton={false} className="w-full" render={<Link href="/guru/bank-soal" />}>Impor Sekarang</Button></div>
+      <footer className="py-6 text-center text-xs text-muted-foreground">
+        © <FooterYear />{" "}
+        <a
+          href="mailto:azqalrpl@gmail.com"
+          title="Kirim email ke Azqal A.F."
+          aria-label="Kirim email ke Azqal A.F."
+          className="underline underline-offset-2 hover:text-[#023E8A]"
+        >
+          Azqal A.F.
+        </a>{" "}
+        All Rights Reserved.
+      </footer>
     </section>
   );
 }
