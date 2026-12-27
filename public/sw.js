@@ -21,7 +21,10 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/api/")) return;
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).then((response) => {
-      if (response.ok) caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE).then((cache) => cache.put(request, copy));
+      }
       return response;
     }).catch(() => caches.match(request).then((cached) => cached || caches.match("/"))));
     return;
@@ -29,7 +32,10 @@ self.addEventListener("fetch", (event) => {
   if (/\.(?:css|js|png|jpg|jpeg|svg|ico|woff2?)$/.test(url.pathname)) {
     event.respondWith(caches.match(request).then((cached) =>
       cached || fetch(request).then((response) => {
-        if (response.ok) caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy));
+        }
         return response;
       }),
     ));

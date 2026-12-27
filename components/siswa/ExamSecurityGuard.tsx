@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { blockExamAttempt, recordExamViolation } from "@/app/siswa/exam-security-actions";
+import { blockExamAttempt, getExamSecurityStatus, recordExamViolation } from "@/app/siswa/exam-security-actions";
 
 type Props = { attemptId: string; initialViolationCount: number; initialBlocked: boolean };
 
@@ -16,12 +16,17 @@ export function ExamSecurityGuard({ attemptId, initialViolationCount, initialBlo
   const [warning, setWarning] = useState<number | null>(null);
   const [blocked, setBlocked] = useState(initialBlocked);
   const trigger = useCallback((type: string) => {
+    console.log("trigger", type);
     const now = Date.now();
     if (now - lastEvent.current < 1000 || blocked) return;
     lastEvent.current = now;
     void (async () => {
       const result = await recordExamViolation(attemptId, type);
-      if ("error" in result) return;
+      if ("error" in result) {
+        console.error("Could not record exam violation:", result.error);
+        setWarning(Math.max(1, count.current + 1));
+        return;
+      }
       count.current = result.violation_count;
       if (result.is_blocked) {
         await blockExamAttempt(attemptId);
@@ -48,6 +53,26 @@ export function ExamSecurityGuard({ attemptId, initialViolationCount, initialBlo
       window.removeEventListener("blur", blur); window.removeEventListener("pagehide", pagehide); window.removeEventListener("resize", resize);
     };
   }, [initialBlocked, trigger]);
+
+  useEffect(() => {
+    if (!blocked) return;
+    const interval = window.setInterval(() => {
+      void (async () => {
+        const status = await getExamSecurityStatus(attemptId);
+        if ("error" in status) {
+          console.error("Could not check exam security status:", status.error);
+          return;
+        }
+        if (!status.is_blocked) {
+          count.current = 0;
+          setBlocked(false);
+          setWarning(null);
+          router.refresh();
+        } else count.current = status.violation_count;
+      })();
+    }, 3000);
+    return () => window.clearInterval(interval);
+  }, [attemptId, blocked, router]);
 
   if (blocked) return (
     <AlertDialog open>

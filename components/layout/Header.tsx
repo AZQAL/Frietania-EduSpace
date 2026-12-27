@@ -1,7 +1,7 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,8 @@ export function Header({
   showLogout = true,
 }: HeaderProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const isExamPage = pathname.includes("/kerjakan") || pathname.includes("/tka/");
 
   const handleLogout = async () => {
     try {
@@ -49,16 +51,16 @@ export function Header({
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {actions}
-          {showLogout && (
+          {showLogout && !isExamPage && (
             <Button
               type="button"
-              variant="ghost"
-              size="icon"
-              className="min-h-11 min-w-11"
+              variant="outline"
+              className="min-h-11 gap-2 border-red-200 px-3 text-red-700 hover:border-red-300 hover:bg-red-50 hover:text-red-800"
               aria-label="Keluar"
               onClick={handleLogout}
             >
               <LogOut aria-hidden="true" />
+              <span>Keluar</span>
             </Button>
           )}
         </div>
