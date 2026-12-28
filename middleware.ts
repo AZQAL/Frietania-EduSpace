@@ -4,6 +4,7 @@ import {
   STUDENT_COOKIE,
   verifyStudentToken,
 } from "@/lib/auth/student-token";
+import { createClient } from "@supabase/supabase-js";
 
 function redirectWithCookies(
   request: NextRequest,
@@ -18,7 +19,6 @@ function redirectWithCookies(
     );
   return redirectResponse;
 }
-
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isTeacherLogin = pathname === "/login/guru";
@@ -36,13 +36,9 @@ export async function middleware(request: NextRequest) {
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (cookiesToSet, headers) => {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value),
-          );
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
-          );
+            cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
           Object.entries(headers).forEach(([name, value]) =>
             response.headers.set(name, value),
           );
@@ -74,12 +70,22 @@ export async function middleware(request: NextRequest) {
   if (isStudentLogin || isStudentRoute) {
     const token = request.cookies.get(STUDENT_COOKIE)?.value;
     const student = token ? await verifyStudentToken(token) : null;
-    if (isStudentLogin && student) {
-      return NextResponse.redirect(new URL("/siswa", request.url));
+    let currentStudent = student;
+    if (student) {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (url && key) {
+        const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+        const { data } = await admin.from("students").select("token_updated_at").eq("id", student.sub).maybeSingle();
+        const current = data?.token_updated_at ? new Date(data.token_updated_at).toISOString() : null;
+        const sessionVersion = student.token_updated_at
+          ? new Date(student.token_updated_at).toISOString()
+          : null;
+        if (sessionVersion !== current) currentStudent = null;
+      }
     }
-    if (isStudentRoute && !student) {
-      return NextResponse.redirect(new URL("/login/siswa", request.url));
-    }
+    if (isStudentLogin && currentStudent) return NextResponse.redirect(new URL("/siswa", request.url));
+    if (isStudentRoute && !currentStudent) return NextResponse.redirect(new URL("/login/siswa", request.url));
   }
 
   return response;

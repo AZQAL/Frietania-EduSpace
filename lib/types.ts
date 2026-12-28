@@ -15,6 +15,8 @@ export interface Student {
   id: string;
   name: string;
   class: string;
+  access_token_hash?: string | null;
+  token_updated_at?: string | null;
   created_at: string;
   updated_at: string;
 }

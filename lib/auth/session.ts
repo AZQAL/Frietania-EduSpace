@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { createStudentAdminClient } from "@/app/siswa/supabase-admin";
 import {
   STUDENT_COOKIE,
   verifyStudentToken,
@@ -10,7 +11,16 @@ import {
 export async function getStudentSession(): Promise<StudentTokenPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(STUDENT_COOKIE)?.value;
-  return token ? verifyStudentToken(token) : null;
+  const session = token ? await verifyStudentToken(token) : null;
+  if (!session) return null;
+  const client = createStudentAdminClient();
+  const { data, error } = await client.from("students")
+    .select("token_updated_at").eq("id", session.sub).maybeSingle();
+  if (error || !data) return null;
+  const current = data.token_updated_at ? new Date(data.token_updated_at).toISOString() : null;
+  const sessionVersion = session.token_updated_at ? new Date(session.token_updated_at).toISOString() : null;
+  if (sessionVersion !== current) return null;
+  return session;
 }
 
 export async function requireStudentSession(): Promise<StudentTokenPayload> {

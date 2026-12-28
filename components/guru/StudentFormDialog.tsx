@@ -25,10 +25,10 @@ type StudentFormDialogProps = {
 
 export function StudentFormDialog({ open, onOpenChange, student, onSubmit, isSubmitting = false }: StudentFormDialogProps) {
   const resetKey = JSON.stringify([open, student?.id, student?.name, student?.class]);
-  const initialValues = { name: student?.name ?? "", class: student?.class ?? "" };
+  const initialValues = { name: student?.name ?? "", class: student?.class ?? "", token: "" };
   const [previousKey, setPreviousKey] = useState(resetKey);
   const [values, setValues] = useState(initialValues);
-  const [errors, setErrors] = useState<{ name?: string; class?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; class?: string; token?: string }>({});
   if (resetKey !== previousKey) {
     setPreviousKey(resetKey);
     setValues(initialValues);
@@ -40,7 +40,7 @@ export function StudentFormDialog({ open, onOpenChange, student, onSubmit, isSub
     const result = studentSchema.safeParse(values);
     if (!result.success) {
       const fields = result.error.flatten().fieldErrors;
-      setErrors({ name: fields.name?.[0], class: fields.class?.[0] });
+      setErrors({ name: fields.name?.[0], class: fields.class?.[0], token: fields.token?.[0] });
       return;
     }
     setErrors({});
@@ -78,6 +78,13 @@ export function StudentFormDialog({ open, onOpenChange, student, onSubmit, isSub
               onChange={(event) => setValues({ ...values, class: event.target.value })}
               aria-invalid={Boolean(errors.class)} aria-describedby={errors.class ? "student-class-error" : undefined} className="h-10 min-h-10" />
             {errors.class && <p id="student-class-error" className="text-sm text-destructive">{errors.class}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="student-token">Token</Label>
+            <Input id="student-token" maxLength={6} placeholder="Kosongkan untuk generate otomatis 6 karakter"
+              value={values.token} onChange={(event) => setValues({ ...values, token: event.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, "") })}
+              aria-describedby={errors.token ? "student-token-error" : undefined} className="h-10 min-h-10" />
+            {errors.token && <p id="student-token-error" className="text-sm text-destructive">{errors.token}</p>}
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" disabled={isSubmitting}

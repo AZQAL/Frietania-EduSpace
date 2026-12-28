@@ -5,12 +5,13 @@ import {
   createStudent,
   deleteStudent,
   updateStudent,
+  updateStudentToken,
 } from "@/lib/queries/students";
 import { createSupabaseServerClient } from "@/lib/queries/students-server";
 import type { StudentInput } from "@/lib/validators";
 
 export type StudentMutationResult =
-  | { ok: true }
+  | { ok: true; token?: string }
   | { ok: false; message: string; code?: string; flag?: "DUPLICATE" };
 
 async function runMutation(mutation: () => Promise<unknown>): Promise<StudentMutationResult> {
@@ -39,13 +40,23 @@ async function runMutation(mutation: () => Promise<unknown>): Promise<StudentMut
 }
 
 export async function createStudentAction(input: StudentInput) {
-  return runMutation(() => createStudent(input));
+  let token = "";
+  const result = await runMutation(async () => { const created = await createStudent(input); token = created.token; });
+  return result.ok ? { ok: true as const, token } : result;
 }
 
 export async function updateStudentAction(id: string, input: StudentInput) {
-  return runMutation(() => updateStudent(id, input));
+  let token = "";
+  const result = await runMutation(async () => { const updated = await updateStudent(id, input); token = updated.token; });
+  return result.ok ? { ok: true as const, token: token || undefined } : result;
 }
 
 export async function deleteStudentAction(id: string) {
   return runMutation(() => deleteStudent(id));
+}
+
+export async function generateStudentTokenAction(id: string, newToken?: string) {
+  let token = "";
+  const result = await runMutation(async () => { const updated = await updateStudentToken(id, newToken); token = updated.token; });
+  return result.ok ? { ok: true as const, token } : result;
 }

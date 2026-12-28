@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { KeyRound, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import type { Student } from "@/lib/types";
@@ -15,9 +15,10 @@ type StudentRowProps = {
   student: Student;
   onEdit: (s: Student) => void;
   onDelete: (s: Student) => void;
+  onToken: (s: Student) => void;
 };
 
-export function StudentRow({ student, onEdit, onDelete }: StudentRowProps) {
+export function StudentRow({ student, onEdit, onDelete, onToken }: StudentRowProps) {
   const isClient = useSyncExternalStore(
     subscribe,
     getClientSnapshot,
@@ -55,6 +56,12 @@ export function StudentRow({ student, onEdit, onDelete }: StudentRowProps) {
             <Trash2 aria-hidden="true" />
           </Button>
         </div>
+      </TableCell>
+      <TableCell>
+        <Button type="button" variant="outline" size="icon" className="h-11 w-11"
+          aria-label={`Token siswa ${student.name}`} onClick={() => onToken(student)}>
+          <KeyRound aria-hidden="true" />
+        </Button>
       </TableCell>
     </TableRow>
   );

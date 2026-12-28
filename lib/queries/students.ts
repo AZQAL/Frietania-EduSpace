@@ -1,14 +1,15 @@
 import type { Student } from "@/lib/types";
 import { studentSchema, type StudentInput } from "@/lib/validators";
 import { createSupabaseServerClient, throwSupabaseError, StudentQueryError } from "./students-server";
-
+import { generateStudentToken, hashStudentToken } from "@/lib/auth/student-token";
+import { findStudentByToken, updateStudentToken } from "./student-token-query";
+export { findStudentByToken, updateStudentToken };
 export type StudentListParams = {
   search?: string;
   classFilter?: string;
   page: number;
   pageSize: 10 | 25 | 50;
 };
-
 export type StudentListResult = { data: Student[]; total: number };
 
 export async function listStudents({
@@ -47,28 +48,50 @@ export async function listClasses(): Promise<string[]> {
   return [...new Set(data.map((row) => row.class))];
 }
 
-export async function createStudent(input: StudentInput): Promise<Student> {
-  const values = studentSchema.parse(input);
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.from("students").insert(values).select().single();
-  if (error) throwSupabaseError(error);
-  if (!data) throw new StudentQueryError("Respons siswa baru kosong", "EMPTY_RESPONSE");
-  return data as Student;
+export type StudentWithToken = { student: Student; token: string };
+async function uniqueToken(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>) {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const token = generateStudentToken(6);
+    const hash = hashStudentToken(token);
+    const existing = await supabase.from("students").select("id").eq("access_token_hash", hash).maybeSingle();
+    if (!existing.error && !existing.data) return { token, hash };
+  }
+  throw new StudentQueryError("Token unik tidak dapat dibuat", "TOKEN_GENERATION_FAILED");
 }
 
-export async function updateStudent(id: string, input: StudentInput): Promise<Student> {
+export async function createStudent(input: StudentInput): Promise<StudentWithToken> {
   const values = studentSchema.parse(input);
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("students")
-    .update(values)
-    .eq("id", id)
-    .select()
-    .single();
+  const tokenValue = values.token?.trim().toUpperCase();
+  const generated = tokenValue ? { token: tokenValue, hash: hashStudentToken(tokenValue) } : await uniqueToken(supabase);
+  const { data, error } = await supabase.from("students").insert({
+    name: values.name, class: values.class,
+    access_token_hash: generated.hash, token_updated_at: new Date().toISOString(),
+  }).select().single();
+  if (error) throwSupabaseError(error);
+  if (!data) throw new StudentQueryError("Respons siswa baru kosong", "EMPTY_RESPONSE");
+  return { student: data as Student, token: generated.token };
+}
+
+export async function updateStudent(id: string, input: StudentInput): Promise<StudentWithToken> {
+  const values = studentSchema.parse(input);
+  const supabase = await createSupabaseServerClient();
+  let tokenValue: string | undefined;
+  let tokenHash: string | undefined;
+  if (values.token?.trim()) {
+    tokenValue = values.token.trim().toUpperCase();
+    tokenHash = hashStudentToken(tokenValue);
+  }
+  const { data, error } = await supabase.from("students").update({
+      name: values.name,
+      class: values.class,
+      ...(tokenHash ? { access_token_hash: tokenHash, token_updated_at: new Date().toISOString() } : {}),
+    }).eq("id", id).select().single();
   if (error) throwSupabaseError(error);
   if (!data) throw new StudentQueryError("Respons pembaruan siswa kosong", "EMPTY_RESPONSE");
-  return data as Student;
+  return { student: data as Student, token: tokenValue ?? "" };
 }
+
 
 export async function deleteStudent(id: string): Promise<void> {
   const supabase = await createSupabaseServerClient();
